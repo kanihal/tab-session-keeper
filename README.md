@@ -1,60 +1,30 @@
-# <sub><img src="/src/icons/icon.svg" width=64px height=64px></sub> Tab-Session-Manager
+# <sub><img src="/src/icons/icon.svg" width=48px height=48px></sub> Tab Session Keeper
 
-#### Save and restore the state of browser windows and tabs. It also supports automatic saving.
+Save and restore your browser windows and tabs as sessions, manually or automatically.
 
-<img src="https://raw.githubusercontent.com/sienori/Tab-Session-Manager/master/other/promotion/screenshots/popup.png" width="640px">
+<img src="store/screenshot-1-current-session.png" width="640px">
 
-## Download
+- **Current session, live:** every open window and tab, with jump-to and close.
+- **One-click save** with a name that defaults to the day, date and time.
+- **Automatic saving** on a timer, when a window closes and when the browser exits.
+- **Search, filter and sort**, with relative dates ("yesterday", "2 weeks ago").
+- **Import, export and local backups.** No accounts, no cloud, no data leaves your device.
 
-[<img src="other/promotion/badges/firefox.png" align="left" alt="for Firefox">](https://addons.mozilla.org/firefox/addon/tab-session-manager/)
+Tab Session Keeper is a fork of [Tab Session Manager](https://github.com/sienori/Tab-Session-Manager) by Sienori, licensed under the [Mozilla Public License 2.0](LICENSE).
 
-[<img src="other/promotion/badges/chrome.png" alt="for Chrome" height="60px">](https://chrome.google.com/webstore/detail/tab-session-manager/iaiomicjabeggjcfkbimgmglanimpnae/)
-
-[for Microsoft Edge](https://microsoftedge.microsoft.com/addons/detail/jkjjclfiflhpjangefhgfjhgfbhajadk/)
-
-## Backers
-
-Thank you to the awesome **[backers](https://github.com/sienori/Tab-Session-Manager/blob/master/BACKERS.md)** who support Tab Session Manager!
-
-[<img src="other/promotion/badges/patreon.png" alt="Became a Patreon" height="44px" align="left">](https://www.patreon.com/sienori)
-[<img src="other/promotion/badges/paypal.png" alt="Check out with PayPal">](https://www.paypal.me/sienoriExt)
-
-## Sponsors
-
-Support Tab Session Manager by [becoming a sponsor](https://www.patreon.com/join/sienori). Thank you to our wonderful sponsors!
-
-[<img src="docs/img/toucan.png" alt="Toucan" height=110px align="left">](https://jointoucan.com/partners/tab-session-manager)
-
-[<img src="docs/img/becomeSponsor.png" alt="Become a Sponsor" height=110px>](https://www.patreon.com/join/sienori)
-
-## Tools
-
-**[Session Compressor](https://tab-session-manager.sienori.com/compressor/index.html)**  
-A tool for compressing sessions created by Tab Session Manager
-
-## Translation
-
-You can contribute by translating Tab Session Manager on **[Crowdin](https://crowdin.com/project/tab-session-manager)**.
-
-## Developing
+## Build
 
 > Required: Node 24.13.0, npm 11.7.0
 
-1. Clone the repository `git clone https://github.com/sienori/Tab-Session-Manager`
-2. Run `npm install`
-3. Run `npm run watch-dev`
+1. `npm install`
+2. `npm run build`: the Chrome package is written to `dist/`, the unpacked extension to `temp/chrome`
+3. `npm test` runs the tests; `npm run watch-dev` builds a development copy into `dev/`
 
-### Load the extension in Chrome
+### Load in Chrome
 
-1. Open Chrome browser and navigate to `chrome://extensions`
-2. Select "Developer Mode" and then click "Load unpacked extension..."
-3. From the file browser, choose to `tab-session-manager/dev/chrome`
+1. Open `chrome://extensions` and turn on **Developer mode**
+2. Click **Load unpacked** and choose `temp/chrome` (or `dev/chrome` for the development build)
 
-### Load the extension in Firefox
+## Privacy policy
 
-1. Open Firefox browser and navigate to `about:debugging`
-2. Click "Load Temporary Add-on" and from the file browser, choose `tab-session-manager/dev/firefox`
-
-## Privacy Policy
-
-[Privacy Policy](https://tab-session-manager.sienori.com/privacy-policy) of Tab Session Manager
+See [PRIVACY.md](PRIVACY.md).

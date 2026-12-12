@@ -3,3 +3,4 @@ dist
 dev
 temp
 .DS_Store
+store/*.zip

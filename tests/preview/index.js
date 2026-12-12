@@ -23,4 +23,5 @@ for (const [text, action] of [
   button.onclick = action;
   controls.appendChild(button);
 }
-document.body.appendChild(controls);
+// ?clean hides the controls, e.g. for store screenshots
+if (!new URLSearchParams(location.search).has("clean")) document.body.appendChild(controls);
