@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Tab Session Manager"
+    "message": "Tab Session Keeper"
   },
   "extDescription": {
     "message": "Tallenna ja palauta ikkunoiden ja välilehtien tila. Myös automaattitallennusta tuetaan."
@@ -618,10 +618,10 @@
     "message": "Avaa asetussivu päivityksen yhteydessä"
   },
   "isShowOptionsPageWhenUpdatedCaptionLabel": {
-    "message": "Avaa asetusivu Tab Session Managerin päivittyessä. Näet päivityksen sisällön nopeasti."
+    "message": "Avaa asetusivu Tab Session Keeperin päivittyessä. Näet päivityksen sisällön nopeasti."
   },
   "NotificationOnUpdateLabel": {
-    "message": "Tab Session Manager on päivitetty!"
+    "message": "Tab Session Keeper on päivitetty!"
   },
   "seeMoreLabel": {
     "message": "Näytä lisää"
@@ -753,7 +753,7 @@
     "message": "Tee lahjoitus, kiitos"
   },
   "donationCaptionLabel": {
-    "message": "Kiitos Tab Session Managerin käytöstä.<br>Tukesi merkitsee paljon, koska kehitän lisäosaa edelleen.<br>Jos pidät Tab Session Managerista, olisin kiitollinen, jos harkitsisit lahjoittamista."
+    "message": "Kiitos Tab Session Keeperin käytöstä.<br>Tukesi merkitsee paljon, koska kehitän lisäosaa edelleen.<br>Jos pidät Tab Session Keeperista, olisin kiitollinen, jos harkitsisit lahjoittamista."
   },
   "amazonTitleLabel": {
     "message": "amazon.co.jp eGift-lahjakortit"
@@ -798,7 +798,7 @@
     "message": "https://addons.mozilla.org/fi/firefox/addon/tab-session-manager/?src=optionpage"
   },
   "replacedPageMessage": {
-    "message": "Tab Session Manager ei voi avata tätä sivua."
+    "message": "Tab Session Keeper ei voi avata tätä sivua."
   },
   "copyUrlLabel": {
     "message": "Kopioi URL-osoite"

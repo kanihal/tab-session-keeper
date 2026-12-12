@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Tab Session Manager"
+    "message": "Tab Session Keeper"
   },
   "extDescription": {
     "message": "Salve e restaure o estado das janelas e abas. Também oferece salvamento automático."
@@ -618,10 +618,10 @@
     "message": "Exibir página de opções ao atualizar"
   },
   "isShowOptionsPageWhenUpdatedCaptionLabel": {
-    "message": "Exibir a página de opções quando o Tab Session Manager for atualizado. Você pode saber o conteúdo da atualização rapidamente."
+    "message": "Exibir a página de opções quando o Tab Session Keeper for atualizado. Você pode saber o conteúdo da atualização rapidamente."
   },
   "NotificationOnUpdateLabel": {
-    "message": "O Tab Session Manager foi atualizado!"
+    "message": "O Tab Session Keeper foi atualizado!"
   },
   "seeMoreLabel": {
     "message": "Ver mais"
@@ -753,7 +753,7 @@
     "message": "Por favor, faça uma doação"
   },
   "donationCaptionLabel": {
-    "message": "Obrigado por usar Tab Session Manager.<br>Seu apoio será um grande estímulo para eu continuar a desenvolver a extensão.<br>Se você gosta do Tab Session Manager, eu apreciaria se considerasse doar."
+    "message": "Obrigado por usar Tab Session Keeper.<br>Seu apoio será um grande estímulo para eu continuar a desenvolver a extensão.<br>Se você gosta do Tab Session Keeper, eu apreciaria se considerasse doar."
   },
   "amazonTitleLabel": {
     "message": "amazon.co.jp Gift Cards"
@@ -798,7 +798,7 @@
     "message": "https://addons.mozilla.org/pt-BR/firefox/addon/tab-session-manager/?src=optionpage"
   },
   "replacedPageMessage": {
-    "message": "Esta página não pode ser aberta pelo Tab Session Manager."
+    "message": "Esta página não pode ser aberta pelo Tab Session Keeper."
   },
   "copyUrlLabel": {
     "message": "Copiar URL"

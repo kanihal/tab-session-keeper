@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Tab Session Manager"
+    "message": "Tab Session Keeper"
   },
   "extDescription": {
-    "message": "Tab Session Manager это менеджер сессий, с помощью которого можно сохранять и восстанавливать состояние окон и вкладок. Поддерживает автоматические сохранения."
+    "message": "Tab Session Keeper это менеджер сессий, с помощью которого можно сохранять и восстанавливать состояние окон и вкладок. Поддерживает автоматические сохранения."
   },
   "donateWithPaypalLabel": {
     "message": "Пожертвовать через PayPal"
@@ -618,10 +618,10 @@
     "message": "Показывать страницу настроек при обновлении"
   },
   "isShowOptionsPageWhenUpdatedCaptionLabel": {
-    "message": "Отображать страницу настроек при обновлении Tab Session Manager. Так вы будете в курсе последних изменений."
+    "message": "Отображать страницу настроек при обновлении Tab Session Keeper. Так вы будете в курсе последних изменений."
   },
   "NotificationOnUpdateLabel": {
-    "message": "Tab Session Manager был обновлен!"
+    "message": "Tab Session Keeper был обновлен!"
   },
   "seeMoreLabel": {
     "message": "Подробнее"
@@ -753,7 +753,7 @@
     "message": "Пожалуйста, поблагодарите автора"
   },
   "donationCaptionLabel": {
-    "message": "Спасибо, что используете Tab Session Manager.<br>Ваша поддержка будет замечательным стимулом к продолжению разработки этого дополнения.<br>Если вам понравился Tab Session Manager, я буду очень благодарен вашим пожертвованиям."
+    "message": "Спасибо, что используете Tab Session Keeper.<br>Ваша поддержка будет замечательным стимулом к продолжению разработки этого дополнения.<br>Если вам понравился Tab Session Keeper, я буду очень благодарен вашим пожертвованиям."
   },
   "amazonTitleLabel": {
     "message": "amazon.co.jp eGift Cards"
@@ -798,7 +798,7 @@
     "message": "https://addons.mozilla.org/ru/firefox/addon/tab-session-manager/?src=optionpage"
   },
   "replacedPageMessage": {
-    "message": "Эту страницу нельзя открыть с помощью Tab Session Manager."
+    "message": "Эту страницу нельзя открыть с помощью Tab Session Keeper."
   },
   "copyUrlLabel": {
     "message": "Скопировать URL"

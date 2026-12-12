@@ -6,10 +6,6 @@ export const showDoneBadge = () => {
   setTimeout(hideBadge, 3000);
 };
 
-export const showSyncErrorBadge = () => {
-  showBadge("!", "#d70022");
-};
-
 export const showBadge = (text, backgroundColor, textColor = "#fff") => {
   browser.action.setBadgeBackgroundColor({ color: backgroundColor });
   const isEnableSetTextColor = browserInfo().name == "Firefox" && browserInfo().version >= 63;

@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Tab Session Manager"
+    "message": "Tab Session Keeper"
   },
   "extDescription": {
     "message": "احفظ و استعد حالة النوافذ و التبويبات. كما أنها تدعم الحفظ التلقائي."
@@ -753,7 +753,7 @@
     "message": "الرجاء قدم تبرع"
   },
   "donationCaptionLabel": {
-    "message": "شكرا لك لاستخدام Tab Session Manager.<br> دعمك سوف يكون تشجيع كبير،كما أني اواصل تطوير الوظائف الإضافية.<br>إذا أعجبك Tab Session Manager، سوف أكون مسرورا إذا قدمت تبرعات."
+    "message": "شكرا لك لاستخدام Tab Session Keeper.<br> دعمك سوف يكون تشجيع كبير،كما أني اواصل تطوير الوظائف الإضافية.<br>إذا أعجبك Tab Session Keeper، سوف أكون مسرورا إذا قدمت تبرعات."
   },
   "amazonTitleLabel": {
     "message": "بطاقات هدايا amazon.co.jp"
@@ -798,7 +798,7 @@
     "message": "https://addons.mozilla.org/ar-DZ/firefox/addon/tab-session-manager/?src=optionpage"
   },
   "replacedPageMessage": {
-    "message": "لا يمكن فتح هذه الصفحة بواسطة Tab Session Manager."
+    "message": "لا يمكن فتح هذه الصفحة بواسطة Tab Session Keeper."
   },
   "copyUrlLabel": {
     "message": "نسخ الرابط"

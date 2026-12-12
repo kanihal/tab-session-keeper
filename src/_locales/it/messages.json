@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Tab Session Manager"
+    "message": "Tab Session Keeper"
   },
   "extDescription": {
     "message": "Salva e ripristina lo stato di finestre e schede. Supporta anche il salvataggio automatico."
@@ -618,10 +618,10 @@
     "message": "Mostra pagina impostazioni durante l'aggiornamento"
   },
   "isShowOptionsPageWhenUpdatedCaptionLabel": {
-    "message": "Mostra la pagina delle impostazioni quando Tab Session Manager viene aggiornato. Ti permette di conoscere rapidamente le novità dell'aggiornamento."
+    "message": "Mostra la pagina delle impostazioni quando Tab Session Keeper viene aggiornato. Ti permette di conoscere rapidamente le novità dell'aggiornamento."
   },
   "NotificationOnUpdateLabel": {
-    "message": "Tab Session Manager è stato aggiornato!"
+    "message": "Tab Session Keeper è stato aggiornato!"
   },
   "seeMoreLabel": {
     "message": "Mostra altro"
@@ -753,7 +753,7 @@
     "message": "Per favore, considera una donazione"
   },
   "donationCaptionLabel": {
-    "message": "Grazie per utilizzare Tab Session Manager.<br>Il tuo supporto sarà un grande incoraggiamento mentre continuo a sviluppare questo componente aggiuntivo.<br>Se ti piace Tab Session Manager, sarei felice se potessi prendere in considerazione una donazione."
+    "message": "Grazie per utilizzare Tab Session Keeper.<br>Il tuo supporto sarà un grande incoraggiamento mentre continuo a sviluppare questo componente aggiuntivo.<br>Se ti piace Tab Session Keeper, sarei felice se potessi prendere in considerazione una donazione."
   },
   "amazonTitleLabel": {
     "message": "Buoni Regalo amazon.co.jp"
@@ -798,7 +798,7 @@
     "message": "https://addons.mozilla.org/en-US/firefox/addon/tab-session-manager/?src=optionpage"
   },
   "replacedPageMessage": {
-    "message": "Questa pagina non può essere aperta da Tab Session Manager."
+    "message": "Questa pagina non può essere aperta da Tab Session Keeper."
   },
   "copyUrlLabel": {
     "message": "Copia URL"

@@ -20,19 +20,9 @@
     min-width: 0;
   }
   .brandMark {
-    display: grid;
-    place-items: center;
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--accent-line);
-    border-radius: 10px;
-    background: var(--highlight-bg);
-    svg {
-      width: 18px;
-      height: 18px;
-      fill: var(--highlight);
-    }
+    width: 30px;
+    height: 30px;
   }
   .title {
     min-width: 0;
@@ -98,50 +88,6 @@
         }
       }
     }
-    .heartButton:hover svg {
-      fill: var(--confirm);
-    }
-    .cloudSyncButton {
-      position: relative;
-      .syncBadge {
-        position: absolute;
-        top: -2px;
-        right: -2px;
-        display: grid;
-        place-items: center;
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        color: var(--surface);
-        background: var(--warn);
-        font-size: 10px;
-        font-weight: 700;
-      }
-      .syncError {
-        background: var(--error);
-      }
-    }
-    .syncStatus {
-      display: none;
-      position: absolute;
-      z-index: 5;
-      top: calc(100% + 6px);
-      right: 18px;
-      padding: 7px 10px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      color: var(--main-text);
-      background: var(--surface);
-      box-shadow: var(--panel-shadow);
-      font-size: 11px;
-      &.pending,
-      &.upload,
-      &.download,
-      &.delete,
-      &.signInRequired {
-        display: block;
-      }
-    }
     .openInTabButton svg {
       fill: none;
       stroke: var(--sub-text);
@@ -161,9 +107,8 @@
       gap: 7px;
     }
     .brandMark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 26px;
+      height: 26px;
     }
     .title {
       font-size: 13px;

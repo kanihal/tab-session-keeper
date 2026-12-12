@@ -31,7 +31,6 @@ import { watchLiveSession } from "../actions/watchLiveSession";
 import Menu from "./Menu";
 import Modal from "./Modal";
 import Error from "./Error";
-import DonationMessage from "./DonationMessage";
 import "../styles/PopupPage.scss";
 import { makeSearchInfo } from "../../common/makeSearchInfo";
 
@@ -65,12 +64,6 @@ export default class PopupPage extends Component {
         buttonLabel: "",
         onClick: () => {}
       },
-      syncStatus: {
-        status: "complete",
-        progress: 0,
-        total: 0
-      },
-      needsSync: false,
       undoStatus: {
         undoCount: 0,
         redoCount: 0
@@ -247,42 +240,6 @@ export default class PopupPage extends Component {
     window.addEventListener("unload", this.handleUnload, { once: true });
     browser.runtime.sendMessage({ message: "updateUndoStatus" });
     browser.runtime.sendMessage({ message: "updateTrackingStatus" });
-
-    if (getSettings("isShowUpdated")) {
-      this.openNotification({
-        message: browser.i18n.getMessage("NotificationOnUpdateLabel"),
-        type: "info",
-        duration: 20000,
-        buttonLabel: browser.i18n.getMessage("seeMoreLabel"),
-        onClick: () => openUrl("../options/index.html#information?action=updated")
-      });
-      setSettings("isShowUpdated", false);
-    }
-
-    if (Math.random() < 0.03) {
-      this.openModal(browser.i18n.getMessage("donationLabel"), <DonationMessage />);
-    }
-  };
-
-  calcNeedsSync = sessions => {
-    const shouldShowCloudSync = getSettings("signedInEmail");
-    const lastSyncTime = getSettings("lastSyncTime");
-    const removedQueue = getSettings("removedQueue");
-    const includesAutoSaveToSync = getSettings("includesAutoSaveToSync");
-    if (!shouldShowCloudSync) return false;
-
-    const shouldDelete = (removedQueue || []).length > 0;
-    const shouldUpload = sessions
-      .filter(session => !session.tag.includes("temp"))
-      .filter(
-        session =>
-          includesAutoSaveToSync ||
-          (!session.tag.includes("regular") &&
-            !session.tag.includes("winClose") &&
-            !session.tag.includes("browserExit"))
-      )
-      .some(session => session.lastEditedTime > lastSyncTime);
-    return shouldDelete || shouldUpload;
   };
 
   updateTagList = sessions => {
@@ -305,8 +262,6 @@ export default class PopupPage extends Component {
       case "deleteSession":
       case "deleteAll":
         return this.changeSessions(request);
-      case "updateSyncStatus":
-        return this.handleUpdateSyncStatus(request);
       case "responseAllSessions":
         return this.handleResponseAllSessions(request);
       case "updateUndoStatus":
@@ -334,17 +289,12 @@ export default class PopupPage extends Component {
   };
 
   finishSessionLoad = async () => {
-    const [syncStatus, searchInfo] = await Promise.all([
-      browser.runtime.sendMessage({ message: "getSyncStatus" }),
-      browser.runtime.sendMessage({ message: "getsearchInfo" })
-    ]);
+    const searchInfo = await browser.runtime.sendMessage({ message: "getsearchInfo" });
     if (!this.mounted) return;
     this.updateTagList(this.state.sessions);
     this.setState(
       {
         isInitSessions: true,
-        needsSync: this.calcNeedsSync(this.state.sessions),
-        syncStatus,
         searchInfo: searchInfo || []
       },
       () => this.searchSessions(this.state.searchValue)
@@ -384,7 +334,6 @@ export default class PopupPage extends Component {
         return {
           sessions,
           searchInfo,
-          needsSync: !request.saveBySync,
           selectedSession:
             previous.selectedSession.id === id
               ? removing
@@ -395,11 +344,6 @@ export default class PopupPage extends Component {
       },
       () => this.searchSessions(this.state.searchValue)
     );
-  };
-
-  handleUpdateSyncStatus = request => {
-    if (request.syncStatus.status == "pending") this.setState({ needsSync: false });
-    this.setState({ syncStatus: request.syncStatus });
   };
 
   handleUpdateUndoStatus = request => {
@@ -665,8 +609,6 @@ export default class PopupPage extends Component {
         <Header
           openModal={this.openModal}
           openNotification={this.openNotification}
-          syncStatus={this.state.syncStatus}
-          needsSync={this.state.needsSync}
           undoStatus={this.state.undoStatus}
         />
         <div id="contents">

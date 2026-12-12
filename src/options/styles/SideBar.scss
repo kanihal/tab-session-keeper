@@ -1,31 +1,14 @@
 .sideBar {
-  position: fixed;
+  position: sticky;
+  top: 84px; // below the sticky header
+  align-self: flex-start;
+  width: 130px;
   font-size: 17px;
   font-weight: 400;
   text-align: right;
   -moz-user-select: none;
   -webkit-user-select: none;
   flex-shrink: 0;
-
-  .titleContainer {
-    display: flex;
-    flex-direction: row;
-    padding: 10px 15px;
-    align-items: center;
-
-    .logo {
-      height: 64px;
-      width: 64px;
-      margin-right: 5px;
-    }
-    .logoTitle {
-      text-align: left;
-      font-size: 14px;
-      font-weight: 300;
-      color: var(--highlight);
-      margin: auto;
-    }
-  }
 
   ul {
     padding: 0;

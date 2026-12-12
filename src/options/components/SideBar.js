@@ -8,20 +8,10 @@ const isValidShortcuts = browserInfo().name == "Firefox" && browserInfo().versio
 
 const SideBar = props => (
   <div className="sideBar">
-    <div className="titleContainer">
-      <img src="/icons/icon.svg" className="logo" />
-      <span className="logoTitle">
-        Tab
-        <br />
-        Session
-        <br />
-        Manager
-      </span>
-    </div>
     <ul>
       <li
         className={`sideBarItem ${
-          ["/sessions", "/shortcuts", "/information"].every(path => path != props.location.pathname)
+          ["/sessions", "/shortcuts"].every(path => path != props.location.pathname)
             ? "selected"
             : ""
         }`}
@@ -36,9 +26,6 @@ const SideBar = props => (
           <Link to="/shortcuts">{browser.i18n.getMessage("shortcutsLabel")}</Link>
         </li>
       )}
-      <li className={`sideBarItem ${props.location.pathname == "/information" ? "selected" : ""}`}>
-        <Link to="/information">{browser.i18n.getMessage("informationLabel")}</Link>
-      </li>
     </ul>
   </div>
 );

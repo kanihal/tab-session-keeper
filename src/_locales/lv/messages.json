@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Tab Session Manager"
+    "message": "Tab Session Keeper"
   },
   "extDescription": {
     "message": "Ļauj saglabāt un atjaunot logus un to cilņu stāvokli. Kā arī atbalsta automātisko saglabāšanu."
@@ -618,10 +618,10 @@
     "message": "Display option page when updating"
   },
   "isShowOptionsPageWhenUpdatedCaptionLabel": {
-    "message": "Display the options page when Tab Session Manager is updated. You can know the update contents quickly."
+    "message": "Display the options page when Tab Session Keeper is updated. You can know the update contents quickly."
   },
   "NotificationOnUpdateLabel": {
-    "message": "Tab Session Manager atjaunināts!"
+    "message": "Tab Session Keeper atjaunināts!"
   },
   "seeMoreLabel": {
     "message": "Skatīt vairāk"
@@ -753,7 +753,7 @@
     "message": "Lūdzu, ziedojiet"
   },
   "donationCaptionLabel": {
-    "message": "Paldies, ka izmantojat Tab Session Manager.<br>Jūsu atbalsts būs liels iedrošinājums, lai es turpinātu uzlabot papildinājumu.<br>Ja jums patīk un izmantojat Tab Session Manager ikdienā, es priecātos, ja jūs apsvērtu iespēju ziedot."
+    "message": "Paldies, ka izmantojat Tab Session Keeper.<br>Jūsu atbalsts būs liels iedrošinājums, lai es turpinātu uzlabot papildinājumu.<br>Ja jums patīk un izmantojat Tab Session Keeper ikdienā, es priecātos, ja jūs apsvērtu iespēju ziedot."
   },
   "amazonTitleLabel": {
     "message": "amazon.co.jp e-Dāvanu kartes"
@@ -798,7 +798,7 @@
     "message": "https://addons.mozilla.org/lv/firefox/addon/tab-session-manager/?src=optionpage"
   },
   "replacedPageMessage": {
-    "message": "Šo lapu nevar atvērt izmantojot Tab Session Manager."
+    "message": "Šo lapu nevar atvērt izmantojot Tab Session Keeper."
   },
   "copyUrlLabel": {
     "message": "Kopēt vietnes URL"

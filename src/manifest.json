@@ -4,16 +4,7 @@
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
-  "permissions": [
-    "storage",
-    "unlimitedStorage",
-    "tabs",
-    "downloads",
-    "identity",
-    "alarms",
-    "offscreen"
-  ],
-  "optional_host_permissions": ["https://www.googleapis.com/*"],
+  "permissions": ["storage", "unlimitedStorage", "tabs", "downloads", "alarms", "offscreen"],
   "optional_permissions": ["tabGroups"],
   "options_ui": {
     "page": "options/index.html",

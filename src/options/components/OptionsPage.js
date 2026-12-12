@@ -12,8 +12,7 @@ const setupTheme = async () => {
   document.body.classList.add(getSettings("theme") + "-theme");
 
   browser.storage.local.onChanged.addListener(changes => {
-    if (changes.Settings.newValue.theme === changes.Settings.oldValue.theme)
-      return;
+    if (changes.Settings.newValue.theme === changes.Settings.oldValue.theme) return;
 
     document.body.classList.replace(
       changes.Settings.oldValue.theme + "-theme",
@@ -28,8 +27,14 @@ export default () => {
     <HashRouter hashType="noslash">
       <ScrollToTop>
         <div className="optionsPage">
-          <SideBar />
-          <ContentsArea />
+          <header className="optionsHeader">
+            <img src="/icons/icon.svg" className="logo" alt="" />
+            <span className="logoTitle">{browser.i18n.getMessage("extName")}</span>
+          </header>
+          <div className="optionsBody">
+            <SideBar />
+            <ContentsArea />
+          </div>
         </div>
       </ScrollToTop>
     </HashRouter>

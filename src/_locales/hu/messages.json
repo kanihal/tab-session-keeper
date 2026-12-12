@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Tab Session Manager"
+    "message": "Tab Session Keeper"
   },
   "extDescription": {
     "message": "Ablakok és fülek állapotának mentése és visszaállítása. Automatikus állapot mentés is támogatva van."
@@ -618,10 +618,10 @@
     "message": "Beállítás oldal megjelenítése frissítéskor"
   },
   "isShowOptionsPageWhenUpdatedCaptionLabel": {
-    "message": "Beállítások oldal megjelenítése amikor Tab Session Manager frissült. Így gyorsan áttekinthető a frissítés tartalma."
+    "message": "Beállítások oldal megjelenítése amikor Tab Session Keeper frissült. Így gyorsan áttekinthető a frissítés tartalma."
   },
   "NotificationOnUpdateLabel": {
-    "message": "Tab Session Manager frissítve!"
+    "message": "Tab Session Keeper frissítve!"
   },
   "seeMoreLabel": {
     "message": "Bővebben"
@@ -753,7 +753,7 @@
     "message": "Kérjük adakozzon"
   },
   "donationCaptionLabel": {
-    "message": "Köszönöm hogy a Tab Session Manager -t használod!<br>A támogatásod nagy ösztönzést jelent számomra, hogy folytassam ennek a kiegészítőnek a fejlesztését.<br>Ha tetszik a Tab Session Manager, örülnék ha megfontolnád az adakozást."
+    "message": "Köszönöm hogy a Tab Session Keeper -t használod!<br>A támogatásod nagy ösztönzést jelent számomra, hogy folytassam ennek a kiegészítőnek a fejlesztését.<br>Ha tetszik a Tab Session Keeper, örülnék ha megfontolnád az adakozást."
   },
   "amazonTitleLabel": {
     "message": "amazon.co.jp elektronikus ajándék kártya"
@@ -798,7 +798,7 @@
     "message": "https://addons.mozilla.org/hu/firefox/addon/tab-session-manager/?src=optionpage"
   },
   "replacedPageMessage": {
-    "message": "Ez az oldal nem nyitható meg a Tab Session Manager által."
+    "message": "Ez az oldal nem nyitható meg a Tab Session Keeper által."
   },
   "copyUrlLabel": {
     "message": "URL másolása"

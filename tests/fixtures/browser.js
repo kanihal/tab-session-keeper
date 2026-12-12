@@ -86,8 +86,6 @@ const browser = {
           );
         case "getsearchInfo":
           return sessions.map(makeSearchInfo);
-        case "getSyncStatus":
-          return { status: "complete", progress: 0, total: 0 };
         case "saveCurrentSession": {
           if (failSave) throw new Error("Preview save failure");
           const session = buildLiveSession(
@@ -180,9 +178,7 @@ const browser = {
         ifSavePrivateWindow: false,
         saveButtonBehavior: "saveAllWindows",
         filterValue: "_displayAll",
-        sortValue: "newest",
-        isShowUpdated: false,
-        signedInEmail: ""
+        sortValue: "newest"
       };
       failSave = false;
       failLive = false;
