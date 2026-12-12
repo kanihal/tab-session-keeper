@@ -2,38 +2,72 @@ html {
   overflow-x: auto;
   overflow-y: hidden;
 }
-
 #popupPage {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
-
   #contents {
     display: flex;
-    flex-direction: row;
+    min-height: 0;
+    flex: 1;
     overflow: hidden;
-    height: 100%;
+    width: 100%;
     .column {
-      flex-grow: 1;
       display: flex;
+      flex: 1;
       flex-direction: column;
+      min-width: 0;
+      min-height: 0;
       overflow: hidden;
-      height: 100%;
+      box-sizing: border-box;
+      padding: 14px;
     }
     .sidebar {
+      flex: 0 0 auto;
       width: 300px;
-      height: auto;
-      margin: 10px;
-      margin-right: 5px;
-      flex-grow: 0;
-      flex-shrink: 0;
+      max-width: 47%;
+      padding: 14px 12px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--line);
     }
   }
-
-  ::-moz-selection {
-    background-color: var(--line);
+  button:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--highlight);
+    outline-offset: 3px;
   }
   ::selection {
-    background-color: var(--line);
+    background: var(--highlight-bg);
+  }
+}
+#popupPage.isInTab {
+  #header {
+    padding-inline: max(20px, calc((100vw - 1440px) / 2 + 20px));
+  }
+  #contents {
+    max-width: 1440px;
+    margin-inline: auto;
+  }
+  #sessionDetailArea {
+    padding: 24px;
+  }
+}
+@media (max-width: 560px) {
+  #popupPage #contents {
+    .column {
+      padding: 9px;
+    }
+    .sidebar {
+      padding: 11px 9px;
+      max-width: 49%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #popupPage *,
+  #popupPage *::before,
+  #popupPage *::after {
+    transition: none !important;
   }
 }

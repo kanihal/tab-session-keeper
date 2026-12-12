@@ -805,5 +805,32 @@
   },
   "copiedLabel": {
     "message": "Copied."
+  },
+  "currentSessionLabel": {
+    "message": "Current session"
+  },
+  "liveLabel": {
+    "message": "Live"
+  },
+  "updatedLabel": {
+    "message": "Updated"
+  },
+  "liveRefreshFailedLabel": {
+    "message": "Could not refresh the current session. Showing the last available view."
+  },
+  "retryLabel": {
+    "message": "Retry"
+  },
+  "savingLabel": {
+    "message": "Saving…"
+  },
+  "failedLoadSessionLabel": {
+    "message": "Could not load this saved session. Select it again to retry."
+  },
+  "loadingLabel": {
+    "message": "Loading..."
+  },
+  "savedSessionsLabel": {
+    "message": "Saved sessions"
   }
 }

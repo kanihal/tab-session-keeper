@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import ReactDOM from "react-dom";
 import browser from "webextension-polyfill";
-import moment from "moment";
+import SessionDate from "./SessionDate";
 import { getSettings } from "src/settings/settings";
 import { sendOpenMessage } from "../actions/controlSessions";
 import generateWindowsInfo from "../actions/generateWindowsInfo";
@@ -13,6 +13,7 @@ import OpenMenuItems from "./OpenMenuItems";
 import MenuIcon from "../icons/menu.svg";
 import NewWindowIcon from "../icons/newWindow.svg";
 import DeleteIcon from "../icons/delete.svg";
+import PlusIcon from "../icons/plus.svg";
 import "../styles/SessionDetailsArea.scss";
 
 const getOpenButtonTitle = () => {
@@ -60,18 +61,6 @@ export default class SessionDetailsArea extends Component {
     this.props.removeSession(this.props.session.id);
   };
 
-  shouldComponentUpdate = nextProps => {
-    const isChangeSession = this.props.session.id !== nextProps.session.id;
-    const isUpdateSession = this.props.session.lastEditedTime !== nextProps.session.lastEditedTime;
-    const isLoadedSession =
-      this.props.session.hasOwnProperty("windows") !== nextProps.session.hasOwnProperty("windows");
-    const isChangedTagList = this.props.tagList !== nextProps.tagList;
-    const isChangedTracking = this.props.isTracking !== nextProps.isTracking;
-    return (
-      isChangeSession || isUpdateSession || isLoadedSession || isChangedTagList || isChangedTracking
-    );
-  };
-
   render() {
     const {
       session,
@@ -97,31 +86,51 @@ export default class SessionDetailsArea extends Component {
     return (
       <div id="sessionDetailArea" ref="sessionDetailArea">
         <div className="sessionHeader">
-          <div className="lineContainer">
-            <NameContainer
-              sessionId={session.id}
-              sessionName={session.name}
-              openModal={openModal}
-              closeModal={closeModal}
-            />
-            <button
-              className="menuButton"
-              onClick={this.handleMenuClick}
-              title={browser.i18n.getMessage("menuLabel")}
-            >
-              <MenuIcon />
-            </button>
+          <div className={`lineContainer ${session.isLive ? "liveSessionHeader" : ""}`}>
+            {session.isLive ? (
+              <span className="sessionName">{session.name}</span>
+            ) : (
+              <NameContainer
+                sessionId={session.id}
+                sessionName={session.name}
+                openModal={openModal}
+                closeModal={closeModal}
+              />
+            )}
+            {session.isLive && (
+              <button
+                className="saveSessionButton"
+                onClick={this.props.openSaveDialog}
+                ref={this.props.saveButtonRef}
+              >
+                <PlusIcon aria-hidden="true" />
+                {browser.i18n.getMessage("saveLabel")}
+              </button>
+            )}
+            {!session.isLive && (
+              <button
+                className="menuButton"
+                onClick={this.handleMenuClick}
+                title={browser.i18n.getMessage("menuLabel")}
+              >
+                <MenuIcon />
+              </button>
+            )}
           </div>
           <div className="lineContainer">
-            <TagsContainer
-              sessionId={session.id}
-              tags={session.tag}
-              tagList={tagList}
-              isTracking={isTracking}
-              openModal={openModal}
-              closeModal={closeModal}
-            />
-            <span className="date">{moment(session.date).format(getSettings("dateFormat"))}</span>
+            {session.isLive ? (
+              <span className="liveBadge">{browser.i18n.getMessage("liveLabel")}</span>
+            ) : (
+              <TagsContainer
+                sessionId={session.id}
+                tags={session.tag}
+                tagList={tagList}
+                isTracking={isTracking}
+                openModal={openModal}
+                closeModal={closeModal}
+              />
+            )}
+            <SessionDate timestamp={session.date} now={this.props.now} isLive={session.isLive} />
           </div>
 
           <div className="lineContainer">
@@ -129,23 +138,33 @@ export default class SessionDetailsArea extends Component {
               {generateWindowsInfo(session.windowsNumber, session.tabsNumber)}
             </span>
 
-            <div className="buttonsContainer">
-              <button
-                className="open"
-                onClick={this.handleOpenClick}
-                onContextMenu={this.handleOpenRightClick}
-                title={getOpenButtonTitle()}
-              >
-                <NewWindowIcon />
-                <span>{browser.i18n.getMessage("open")}</span>
-              </button>
-              <button className="remove" onClick={this.handleRemoveClick}>
-                <DeleteIcon />
-                <span>{browser.i18n.getMessage("remove")}</span>
-              </button>
-            </div>
+            {!session.isLive && (
+              <div className="buttonsContainer">
+                <button
+                  className="open"
+                  onClick={this.handleOpenClick}
+                  onContextMenu={this.handleOpenRightClick}
+                  title={getOpenButtonTitle()}
+                >
+                  <NewWindowIcon />
+                  <span>{browser.i18n.getMessage("open")}</span>
+                </button>
+                <button className="remove" onClick={this.handleRemoveClick}>
+                  <DeleteIcon />
+                  <span>{browser.i18n.getMessage("remove")}</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
+        {session.isLive && this.props.liveLoading && (
+          <p role="status">{browser.i18n.getMessage("loadingLabel")}</p>
+        )}
+        {session.isLive && this.props.liveError && (
+          <p className="liveError" role="status">
+            {browser.i18n.getMessage("liveRefreshFailedLabel")}
+          </p>
+        )}
         <DetailsContainer
           session={session}
           searchWords={searchWords}

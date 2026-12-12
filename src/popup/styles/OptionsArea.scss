@@ -1,80 +1,62 @@
 #optionsArea {
+  flex-shrink: 0;
   .line {
     display: flex;
-    flex-direction: row;
+    gap: 7px;
     align-items: center;
-    justify-content: space-between;
+  }
+  .filter {
+    flex: 1;
+    min-width: 0;
+  }
+  .sort {
+    width: 104px;
     flex-shrink: 0;
-
-    .filter {
-      flex-grow: 1;
-      margin-right: 5px;
-    }
-
-    .selectWrap {
-      position: relative;
-      select {
-        -moz-appearance: none;
-        -webkit-appearance: none;
-        background-color: var(--main-bg);
-        color: var(--main-text);
-        text-overflow: ellipsis;
-        border: var(--button) solid 1px;
-        border-radius: 2px;
-        padding: 3px 20px 3px 5px;
-        width: 100%;
-        height: 30px;
-        outline: none;
-        transition: border-color 100ms;
-
-        &:hover,
-        &:focus {
-          border-color: var(--highlight);
-        }
-      }
-
-      &::before {
-        pointer-events: none;
-        content: "";
-        z-index: 1;
-        position: absolute;
-        top: 40%;
-        right: 7px;
-        width: 5px;
-        height: 5px;
-        transform: rotate(45deg);
-        border-bottom: 2px solid var(--sub-text);
-        border-right: 2px solid var(--sub-text);
-      }
-      &:hover::before,
-      &:focus::before {
-        border-bottom: 2px solid var(--highlight);
-        border-right: 2px solid var(--highlight);
-      }
-    }
-
-    button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: rgba(0, 0, 0, 0);
-      border: none;
+  }
+  .selectWrap {
+    position: relative;
+    select {
+      -moz-appearance: none;
+      -webkit-appearance: none;
+      box-sizing: border-box;
+      width: 100%;
+      height: 32px;
+      padding: 0 25px 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--sub-text);
+      background: var(--surface);
+      font-size: 11px;
+      text-overflow: ellipsis;
       cursor: pointer;
-      margin: 0;
-      padding: 0;
-    }
-    .searchButton {
-      width: 25px;
-      margin-left: 3px;
-      z-index: 1;
-      svg {
-        height: 14px;
-        fill: var(--sub-text);
-      }
-      &:hover svg,
-      &:focus svg {
-        fill: var(--highlight);
+      transition: border-color 120ms;
+      &:hover,
+      &:focus {
+        border-color: var(--button);
+        color: var(--main-text);
       }
     }
+    &::before {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      width: 5px;
+      height: 5px;
+      top: 11px;
+      right: 11px;
+      border-right: 1.5px solid var(--sub-text);
+      border-bottom: 1.5px solid var(--sub-text);
+      transform: rotate(45deg);
+    }
+  }
+}
+@media (max-width: 480px) {
+  #optionsArea .line {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  #optionsArea .selectWrap {
+    width: 100%;
+    flex: 1 1 100%;
   }
 }

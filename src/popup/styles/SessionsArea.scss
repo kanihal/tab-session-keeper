@@ -1,18 +1,40 @@
 #sessionsArea {
-  margin: 10px 0px;
   position: relative;
   display: flex;
   flex-direction: column;
-  flex-grow: 1;
+  flex: 1;
+  min-height: 0;
+  gap: 5px;
   overflow-y: auto;
   overflow-x: hidden;
-  -moz-user-select: none;
+  padding: 0 2px 8px;
   -webkit-user-select: none;
-
+  -moz-user-select: none;
+  .sessionListHeading {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    order: -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 7px 9px;
+    color: var(--sub-text);
+    background: var(--sidebar-bg);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    .sessionCount {
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
+    }
+  }
   .noSession {
+    color: var(--sub-text);
+    font-size: 12px;
+    padding: 12px 7px;
     p {
-      color: var(--sub-text);
-      margin: 0;
+      margin: 0 0 6px;
     }
   }
 }

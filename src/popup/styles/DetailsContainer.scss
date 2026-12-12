@@ -1,158 +1,166 @@
 .detailsContainer {
+  min-height: 0;
   overflow-y: auto;
-  margin-top: 10px;
+  margin-top: 16px;
+  padding-right: 2px;
   .windowContainer {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
     .windowInfo,
-    .tabs .tabContainer {
+    .tabContainer {
       display: flex;
-      flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      padding: 3px 0px;
+      box-sizing: border-box;
       width: 100%;
-
-      &:hover,
-      &:focus,
-      &:focus-within {
-        background-color: var(--line);
-        .buttonsContainer {
-          display: flex;
-        }
-      }
-
-      .favIcon {
-        width: 16px;
-        height: 16px;
-        padding-right: 8px;
-        flex-shrink: 0;
-      }
-
-      .windowIcon {
-        padding-right: 8px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        svg {
-          width: 20px;
-          height: 20px;
-          fill: var(--sub-text);
-        }
-      }
-
       .buttonsContainer {
         display: none;
-        flex-direction: row;
+        gap: 2px;
+        padding-right: 7px;
+        flex-shrink: 0;
         button {
-          width: 15px;
-          height: 15px;
-          margin-left: 2px;
-          margin-right: 2px;
+          display: grid;
+          place-items: center;
+          width: 24px;
+          height: 24px;
+          border-radius: 5px;
           svg {
-            width: 13px;
-            height: 12px;
+            width: 11px;
+            height: 11px;
             fill: var(--sub-text);
           }
+          &:hover {
+            background: var(--surface);
+          }
         }
-
         .removeButton {
           svg {
             transform: rotate(45deg);
           }
-          &:hover svg,
-          &:focus svg {
+          &:hover svg {
             fill: var(--confirm);
           }
         }
-        .editButton {
-          &:hover svg,
-          &:focus svg {
-            fill: var(--highlight);
-          }
+        .editButton:hover svg {
+          fill: var(--highlight);
+        }
+      }
+      &:hover,
+      &:focus-within {
+        .buttonsContainer {
+          display: flex;
         }
       }
     }
-
     .windowInfo {
+      min-height: 43px;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--line);
+      background: var(--sidebar-bg);
       .leftWrapper {
         display: flex;
         align-items: center;
-        overflow: hidden;
-        width: 100%;
-        margin-right: 10px;
-        box-sizing: border-box;
+        min-width: 0;
+        flex: 1;
         .collapseButton {
+          display: grid;
+          place-items: center;
+          width: 20px;
+          height: 24px;
           margin-right: 5px;
+          flex-shrink: 0;
           transform: rotate(180deg);
-          transition: transform 100ms;
           svg {
-            width: 16px;
-            height: 16px;
+            width: 12px;
+            height: 12px;
             stroke: var(--sub-text);
             stroke-width: 2;
           }
-          &:hover svg,
-          &:focus svg {
-            stroke: var(--highlight);
+        }
+        .windowIcon {
+          display: flex;
+          align-items: center;
+          flex-shrink: 0;
+          margin-right: 7px;
+          svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--sub-text);
           }
         }
         .windowTitle {
-          color: var(--main-text);
+          min-width: 0;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
-          line-height: 1.5em;
+          color: var(--main-text);
+          font-weight: 600;
+          font-size: 12px;
         }
         .tabsNumber {
-          color: var(--sub-text);
-          margin-left: 10px;
           flex-shrink: 0;
+          margin-left: 8px;
+          color: var(--sub-text);
+          font-size: 10px;
+          white-space: nowrap;
         }
       }
     }
-
     .tabs {
-      margin-left: 32px;
+      padding: 5px;
       .tabContainer {
+        border-radius: 6px;
+        &:hover,
+        &:focus-within {
+          background: var(--hover-bg);
+        }
         .tabButton {
           display: flex;
           align-items: center;
-          width: 100%;
-          margin-right: 10px;
+          flex: 1;
+          min-width: 0;
+          min-height: 34px;
+          padding: 7px 9px;
           box-sizing: border-box;
           overflow: hidden;
+          .favIcon {
+            width: 15px;
+            height: 15px;
+            margin-right: 9px;
+            border-radius: 3px;
+            flex-shrink: 0;
+          }
           .tabTitle {
-            color: var(--main-text);
-            line-height: 1.3em;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+            color: var(--main-text);
+            font-size: 12px;
+            line-height: 1.4;
           }
         }
       }
     }
-
     &.isCollapsed {
-      .windowInfo .collapseButton {
-        transform: rotate(90deg);
+      .windowInfo {
+        border-bottom: 0;
+        .collapseButton {
+          transform: rotate(90deg);
+        }
       }
       .tabs {
         display: none;
       }
     }
   }
-
   button {
     display: block;
-    background-color: transparent;
     border: none;
-    cursor: pointer;
-    outline: none;
     padding: 0;
+    background: transparent;
+    cursor: pointer;
     text-align: left;
-    &:hover,
-    &:focus {
-      text-decoration: underline;
-    }
   }
 }

@@ -1,48 +1,61 @@
 .textInputModalContent {
   position: relative;
+  label {
+    color: var(--sub-text);
+    font-size: 12px;
+    font-weight: 500;
+  }
   input {
-    background-color: var(--main-bg);
-    color: var(--main-text);
-    width: 100%;
-    padding: 5px;
-    margin: 10px 0px;
+    display: block;
     box-sizing: border-box;
-    border: var(--button) solid 1px;
-    border-radius: 2px;
-    outline: none;
-    transition: border-color 150ms ease;
+    width: 100%;
+    margin: 8px 0 22px;
+    padding: 10px 12px;
+    border: 1px solid var(--button);
+    border-radius: 8px;
+    color: var(--main-text);
+    background: var(--main-bg);
+    &:focus {
+      border-color: var(--highlight);
+      outline: none;
+      box-shadow: none;
+    }
   }
-  input:focus {
-    border-color: var(--highlight);
+  .saveError {
+    color: var(--error);
+    font-size: 12px;
+    margin: -10px 0 16px;
   }
-
   .buttons {
     display: flex;
     justify-content: flex-end;
-
+    gap: 8px;
     button {
-      background-color: var(--main-bg);
+      min-height: 35px;
+      padding: 7px 14px;
+      border: 1px solid var(--line2);
+      border-radius: 8px;
       color: var(--main-text);
-      border: var(--button) solid 1px;
-      border-radius: 2px;
-      padding: 5px;
-      margin-left: 10px;
-      transition: border-color 150ms ease;
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 550;
       cursor: pointer;
-
-      &:hover,
-      &:focus {
-        border-color: var(--highlight);
+      &:hover {
+        background: var(--hover-bg);
       }
     }
     .saveButton {
-      background-color: var(--highlight);
-      color: var(--main-bg);
       border-color: var(--highlight);
-      &:hover,
-      &:focus {
-        border-color: var(--main-text);
+      background: var(--highlight);
+      color: var(--on-accent);
+      &:hover {
+        background: var(--highlight);
+        filter: brightness(1.08);
       }
     }
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 }

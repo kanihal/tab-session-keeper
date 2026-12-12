@@ -11,7 +11,8 @@ export default class Modal extends Component {
   }
 
   focusModal = () => {
-    setTimeout(() => {
+    this.focusTimer = setTimeout(() => {
+      if (!this.props.modal.isOpen) return;
       const modal = ReactDOM.findDOMNode(this.refs.modal);
       const closeButton = modal.querySelector("button");
       const focusElementInContent = modal
@@ -19,18 +20,31 @@ export default class Modal extends Component {
         .querySelector("input, button, a");
       if (focusElementInContent) focusElementInContent.focus();
       else closeButton.focus();
-    }, 100);
+    }, 0);
   };
 
   loopFocus = e => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!this.props.modal.isBusy) this.props.closeModal();
+      return;
+    }
     const isNextFocus = e.key === "Tab" && !e.shiftKey;
     const isPrevFocus = e.key === "Tab" && e.shiftKey;
     if (!isNextFocus && !isPrevFocus) return;
 
     const modal = ReactDOM.findDOMNode(this.refs.modal);
-    const focusElements = modal.querySelectorAll("input, button, a");
+    const focusElements = modal.querySelectorAll(
+      "input:not([disabled]), button:not([disabled]), a[href]"
+    );
     const firstElement = focusElements[0];
     const lastElement = focusElements[focusElements.length - 1];
+    if (!firstElement) {
+      e.preventDefault();
+      modal.focus();
+      return;
+    }
 
     if (isNextFocus && document.activeElement == lastElement) {
       e.preventDefault();
@@ -45,13 +59,21 @@ export default class Modal extends Component {
     e.stopPropagation();
   };
 
-  componentDidUpdate() {
-    if (this.shouldUpdate && this.props.modal.isOpen) {
-      this.shouldUpdate = false;
+  componentDidUpdate(previous) {
+    if (
+      this.props.modal.isOpen &&
+      (!previous.modal.isOpen || previous.modal.key !== this.props.modal.key)
+    ) {
       this.focusModal();
-    } else if (!this.props.modal.isOpen) {
-      this.shouldUpdate = true;
+    } else if (this.props.modal.isOpen && this.props.modal.isBusy && !previous.modal.isBusy) {
+      this.refs.modal.focus();
+    } else if (this.props.modal.isOpen && !this.props.modal.isBusy && previous.modal.isBusy) {
+      this.focusModal();
     }
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.focusTimer);
   }
 
   render() {
@@ -60,28 +82,36 @@ export default class Modal extends Component {
       <div
         id="modalBackground"
         className={modal.isOpen ? "isOpen" : "isClose"}
+        aria-hidden={!modal.isOpen}
         onClick={closeModal}
       >
         <div
           id="modal"
           ref="modal"
           role="dialog"
+          tabIndex="-1"
+          aria-modal="true"
+          aria-labelledby="modalTitle"
           onKeyDown={this.loopFocus}
           onClick={this.stopPropagation}
         >
           <div className="modalHeader">
-            <div className="modalTitle">{modal.title}</div>
+            <div className="modalTitle" id="modalTitle">
+              {modal.title}
+            </div>
             <button
               className="closeModalButton"
               title={browser.i18n.getMessage("closeLabel")}
               onClick={closeModal}
-              autoFocus
+              disabled={modal.isBusy}
             >
               <PlusIcon />
             </button>
           </div>
           <hr />
-          <div className="modalContent">{modal.content}</div>
+          <div className="modalContent" key={modal.key}>
+            {modal.isOpen ? modal.content : null}
+          </div>
         </div>
       </div>
     );

@@ -1,153 +1,202 @@
 .sessionItem {
   position: relative;
-  background-color: var(--main-bg);
-
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  transition:
+    background 120ms,
+    border-color 120ms;
   .selectButton {
-    border: none;
-    border-bottom: 1px solid var(--line);
-    padding: 8px 5px;
+    display: block;
     width: 100%;
+    box-sizing: border-box;
+    padding: 11px 10px;
+    border: none;
+    border-radius: 9px;
     text-align: left;
-    background-color: rgba(0, 0, 0, 0);
+    background: transparent;
     cursor: pointer;
-
     .name {
       display: block;
-      color: var(--main-text);
       overflow: hidden;
       text-overflow: ellipsis;
+      color: var(--main-text);
+      font-size: 13px;
+      font-weight: 550;
+      line-height: 1.45;
+      letter-spacing: -0.015em;
       white-space: normal;
-
       &.isTruncate {
         white-space: nowrap;
       }
     }
-
     .lineContainer {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-
-      .windowsInfo,
-      .date {
-        font-size: 11px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px 8px;
+      margin-top: 7px;
+      .sessionDate {
+        margin-left: auto;
+      }
+      .windowsInfo {
         color: var(--sub-text);
-        overflow: hidden;
-        word-break: break-all;
+        font-size: 10.5px;
       }
     }
-
     .tagsContainer {
       display: flex;
-      flex-direction: row;
-      width: 100%;
       flex-wrap: wrap;
-      justify-content: flex-start;
-      align-items: flex-start;
-      overflow: hidden;
-
-      margin: 0;
+      gap: 4px;
+      margin: 5px 0 0;
       padding: 0;
-      list-style-type: none;
+      list-style: none;
+      &:empty {
+        display: none;
+      }
       .tag {
-        .tagIcon,
-        .autoSaveIcon,
-        .startupIcon,
-        .trackingIcon {
-          width: 11px;
-          margin-right: 3px;
-          fill: var(--sub-text);
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 2px 5px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        color: var(--sub-text);
+        background: var(--surface);
+        font-size: 10px;
+        line-height: 1.2;
+        svg {
+          width: 10px;
+          height: 10px;
+          fill: currentColor;
+          flex-shrink: 0;
         }
         .autoSaveIcon {
-          width: 16px;
-        }
-        .startupIcon {
-          width: 14px;
-        }
-        .trackingIcon {
-          width: 14px;
+          width: 12px;
         }
         span {
+          overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
-          overflow: hidden;
         }
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        min-width: 30px;
-        font-size: 11px;
-        height: 14px;
-        color: var(--sub-text);
-        background-color: var(--line);
-        border-radius: 2px;
-        padding: 3px 5px;
-        margin-bottom: 2px;
-        margin-right: 2px;
-        overflow: hidden;
       }
     }
   }
-
   &.isSelected {
-    background-color: var(--highlight-bg);
+    background: var(--highlight-bg);
+    border-color: var(--accent-line);
   }
-
   &:not(.isSelected):hover {
-    background-color: var(--line);
-    .tag {
-      background-color: var(--line2);
-    }
+    background: var(--hover-bg);
+    border-color: var(--line);
   }
-
-  &.isTracking .tagsContainer .tag .trackingIcon {
+  &.isTracking .tag .trackingIcon {
     fill: var(--error);
   }
-
   .buttonsContainer {
     position: absolute;
-    opacity: 0;
-    transform: translateX(10px);
-    background-color: rgba(255, 255, 255, 0.8);
-    height: 100%;
-    right: 0;
-    bottom: 0;
+    top: 4px;
+    right: 7px;
+    z-index: 1;
     display: flex;
-    flex-direction: row;
-    flex-shrink: 1;
-    transition: all 200ms;
-
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line2);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(5px);
+    transition:
+      opacity 120ms,
+      transform 120ms;
     button {
-      display: flex;
-      align-items: center;
-      padding: 13px;
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
       border: none;
-      background-color: transparent;
+      border-radius: 5px;
+      background: transparent;
       cursor: pointer;
-      transition: all 200ms;
-
       svg {
         width: 13px;
-        fill: var(--highlight);
+        height: 13px;
+        fill: var(--sub-text);
       }
-
       &:hover {
-        background-color: rgba(0, 0, 0, 0.2);
-      }
-
-      &.remove {
-        margin-left: 5px;
-
-        &:hover svg {
-          fill: var(--confirm);
+        background: var(--hover-bg);
+        svg {
+          fill: var(--highlight);
         }
+      }
+      &.remove:hover svg {
+        fill: var(--confirm);
       }
     }
   }
-
-  &:hover .buttonsContainer {
+  &:hover .buttonsContainer,
+  &:focus-within .buttonsContainer {
     opacity: 1;
+    pointer-events: auto;
     transform: translateX(0);
-    transition: all 300ms;
+  }
+}
+.currentSession {
+  flex-shrink: 0;
+  margin-top: 14px;
+  margin-bottom: 5px;
+  border-color: var(--accent-line);
+  background: var(--surface);
+  .selectButton {
+    padding: 13px 12px;
+  }
+  .currentSessionTitle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .name {
+    font-size: 13px;
+    font-weight: 650;
+  }
+}
+.liveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 3px 6px;
+  border-radius: 5px;
+  color: var(--highlight);
+  background: var(--highlight-bg);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  &::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+.liveError {
+  padding: 8px 10px;
+  color: var(--sub-text);
+  font-size: 11px;
+  button {
+    color: var(--highlight);
+    background: none;
+    border: none;
+    padding: 3px;
+    cursor: pointer;
+    text-decoration: underline;
   }
 }

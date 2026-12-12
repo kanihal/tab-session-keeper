@@ -3,7 +3,6 @@ import browser from "webextension-polyfill";
 import "../styles/OptionsArea.scss";
 import SearchBar from "./SearchBar";
 import { generateTagLabel } from "../actions/generateTagLabel";
-import SearchIcon from "../icons/search.svg";
 
 const alphabeticallySort = (a, b) => {
   if (a.name.toLowerCase() > b.name.toLowerCase()) return 1;
@@ -104,9 +103,15 @@ export default class OptionsArea extends Component {
     const tagsCount = countAllTags(this.props.sessions);
     return (
       <div id="optionsArea">
+        <SearchBar
+          changeSearchWord={this.props.changeSearchWord}
+          value={this.props.searchValue}
+          searchBarRef={this.props.searchBarRef}
+        />
         <div className="line">
           <div className="selectWrap filter">
             <select
+              ref={this.props.optionsAreaRef}
               onChange={this.handleFilterChange}
               value={this.props.filterValue}
               title={browser.i18n.getMessage("categoryFilterLabel")}
@@ -160,23 +165,7 @@ export default class OptionsArea extends Component {
               <option value="tabsAsc">{browser.i18n.getMessage("tabsAscLabel")}</option>
             </select>
           </div>
-          <button
-            className="searchButton"
-            onClick={() => this.props.toggleSearchBar()}
-            title={browser.i18n.getMessage("search")}
-            ref={this.props.optionsAreaRef}
-          >
-            <SearchIcon />
-          </button>
         </div>
-        {this.props.isShowSearchBar && (
-          <SearchBar
-            toggleSearchBar={this.props.toggleSearchBar}
-            changeSearchWord={this.props.changeSearchWord}
-            searchBarRef={this.props.searchBarRef}
-            sessionsAreaRef={this.props.sessionsAreaRef}
-          />
-        )}
       </div>
     );
   }

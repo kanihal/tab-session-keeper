@@ -2,102 +2,164 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 10px;
+  min-height: 0;
   box-sizing: border-box;
-  -moz-user-select: none;
+  padding: 18px;
+  color: var(--main-text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: var(--panel-shadow);
   -webkit-user-select: none;
-
+  -moz-user-select: none;
   .sessionHeader {
+    flex-shrink: 0;
     border-bottom: 1px solid var(--line);
-    padding-bottom: 5px;
+    padding-bottom: 15px;
     .lineContainer {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      line-height: 1.5em;
+      flex-wrap: wrap;
+      gap: 8px;
+      & + .lineContainer {
+        margin-top: 8px;
+      }
+      &:first-child {
+        align-items: flex-start;
+        flex-wrap: nowrap;
+      }
+      .sessionDate {
+        margin-left: auto;
+      }
+    }
+    .nameContainer {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+    }
+    .lineContainer.liveSessionHeader {
+      align-items: center;
+      flex-wrap: wrap;
+      .sessionName {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+    .saveSessionButton {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      gap: 6px;
+      min-width: 76px;
+      min-height: 32px;
+      padding: 5px 13px;
+      margin-left: auto;
+      border: 1px solid var(--highlight);
+      border-radius: 8px;
+      background: var(--highlight);
+      color: var(--on-accent);
+      font-weight: 650;
+      cursor: pointer;
+      svg {
+        width: 12px;
+        height: 12px;
+        fill: currentColor;
+      }
+      &:hover {
+        filter: brightness(1.08);
+      }
     }
     .sessionName {
-      font-size: 16px;
-      font-weight: bold;
-      line-height: 1.5em;
+      color: var(--main-text);
+      font-size: 19px;
+      line-height: 1.35;
+      font-weight: 650;
+      letter-spacing: -0.035em;
     }
-
     .menuButton {
+      display: grid;
+      place-items: center;
       flex-shrink: 0;
-      padding: 0;
-      padding-left: 10px;
-      background-color: transparent;
+      width: 25px;
+      height: 28px;
+      padding: 5px;
       border: none;
+      border-radius: 6px;
+      background: transparent;
       cursor: pointer;
-      transition: opacity 200ms;
       svg {
-        width: 5px;
-        height: 16px;
+        height: 15px;
+        width: 4px;
         fill: var(--sub-text);
-        transition: fill 100ms;
       }
-      &:hover svg {
-        fill: var(--highlight);
-      }
-      &:focus svg {
-        outline: var(--button) 1px solid;
+      &:hover {
+        background: var(--hover-bg);
       }
     }
-
-    .date {
-      flex-shrink: 0;
-      color: var(--sub-text);
-      overflow: hidden;
-      word-break: break-all;
-      display: inline-block;
-    }
-
     .windowsInfo {
       color: var(--sub-text);
+      font-size: 11px;
     }
-
     .buttonsContainer {
       display: flex;
-      flex-direction: row;
-      flex-shrink: 1;
-
+      gap: 6px;
       button {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        padding: 0;
-        margin-left: 15px;
+        justify-content: center;
+        gap: 5px;
+        min-height: 29px;
+        padding: 4px 9px;
+        border: 1px solid var(--accent-line);
+        border-radius: 7px;
         color: var(--highlight);
-        border: none;
-        background-color: transparent;
+        background: var(--highlight-bg);
+        font-size: 11px;
+        font-weight: 550;
         cursor: pointer;
-        transition: all 100ms;
         svg {
-          width: 13px;
-          margin-right: 2px;
-          fill: var(--highlight);
+          width: 12px;
+          height: 12px;
+          fill: currentColor;
         }
-
-        &:hover,
-        &:focus {
-          text-decoration: underline;
+        &:hover {
+          border-color: var(--highlight);
         }
-
         &.remove {
-          &:hover,
-          &:focus {
+          color: var(--sub-text);
+          border-color: transparent;
+          background: transparent;
+          &:hover {
             color: var(--confirm);
-            svg {
-              fill: var(--confirm);
-            }
+            background: var(--hover-bg);
           }
         }
       }
     }
   }
-
   .noSession {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--sub-text);
     p {
-      color: var(--sub-text);
       margin: 0;
+    }
+  }
+}
+@media (max-width: 560px) {
+  #sessionDetailArea {
+    padding: 12px;
+    .sessionHeader .sessionName {
+      font-size: 17px;
+    }
+    .sessionHeader .saveSessionButton {
+      min-width: 64px;
+      min-height: 30px;
+      padding: 4px 9px;
+      font-size: 12px;
     }
   }
 }

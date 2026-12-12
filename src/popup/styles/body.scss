@@ -1,97 +1,98 @@
-.light-theme {
-  --main-text: #0c0c0d;
-  --sub-text: #737373;
-  --line: #ededf0;
-  --line2: #dfdfdf;
-  --button: #d7d7db;
-  --highlight: #36b2b2;
-  --main-bg: #ffffff;
-  --highlight-bg: #90dede;
-  --confirm: #ff4f4f;
-  --error: #d70022;
-  --warn: #ff8f00;
-  --success: #058b00;
-  --info: #0a84ff;
+@mixin light-palette {
+  color-scheme: light;
+  --main-text: #243247;
+  --sub-text: #617187;
+  --main-bg: #f3f6fa;
+  --surface: #ffffff;
+  --sidebar-bg: #f8fafd;
+  --hover-bg: #edf2f7;
+  --line: #dfe6ef;
+  --line2: #d3ddea;
+  --button: #becbda;
+  --highlight: #137e73;
+  --highlight-bg: #e6f4f0;
+  --accent-line: #aed8d0;
+  --on-accent: #ffffff;
+  --confirm: #bc4252;
+  --error: #ba3345;
+  --warn: #b76b13;
+  --success: #27865b;
+  --info: #367bc2;
+  --panel-shadow: 0 2px 8px #24324706;
+  --dialog-shadow: 0 24px 80px #17283c26;
 }
 
-.dark-theme {
-  --main-text: #e6e6e6;
-  --sub-text: #aaaaaa;
-  --line: #454545;
-  --line2: #555;
-  --button: #929292;
-  --highlight: #36b2b2;
-  --main-bg: #181818;
-  --highlight-bg: #305656;
-  --confirm: #ed5f5f;
-  --error: #ca1532;
-  --warn: #ee8e12;
-  --success: #2a9c26;
-  --info: #1471d0;
+@mixin dark-palette {
+  color-scheme: dark;
+  --main-text: #e8eef6;
+  --sub-text: #9baac0;
+  --main-bg: #141c27;
+  --surface: #1b2533;
+  --sidebar-bg: #17212e;
+  --hover-bg: #233143;
+  --line: #2b394c;
+  --line2: #37485f;
+  --button: #485b73;
+  --highlight: #6ad8c3;
+  --highlight-bg: #213d3d;
+  --accent-line: #38635f;
+  --on-accent: #11312b;
+  --confirm: #f18d99;
+  --error: #f18d99;
+  --warn: #e5b467;
+  --success: #79c8a5;
+  --info: #8db8f0;
+  --panel-shadow: 0 2px 12px #0000000d;
+  --dialog-shadow: 0 24px 80px #00000066;
 }
 
+.light-theme,
 .system-theme {
-  --main-text: #0c0c0d;
-  --sub-text: #737373;
-  --line: #ededf0;
-  --line2: #dfdfdf;
-  --button: #d7d7db;
-  --highlight: #36b2b2;
-  --main-bg: #ffffff;
-  --highlight-bg: #90dede;
-  --confirm: #ff4f4f;
-  --error: #d70022;
-  --warn: #ff8f00;
-  --success: #058b00;
-  --info: #0a84ff;
+  @include light-palette;
 }
-
+.dark-theme {
+  @include dark-palette;
+}
 @media (prefers-color-scheme: dark) {
   .system-theme {
-    --main-text: #e6e6e6;
-    --sub-text: #aaaaaa;
-    --line: #454545;
-    --line2: #555;
-    --button: #929292;
-    --highlight: #36b2b2;
-    --main-bg: #181818;
-    --highlight-bg: #305656;
-    --confirm: #ed5f5f;
-    --error: #ca1532;
-    --warn: #ee8e12;
-    --success: #2a9c26;
-    --info: #1471d0;
+    @include dark-palette;
   }
 }
 
-html {
-  body {
-    margin: 0;
-    font-family:
-      "Segoe UI", "San Francisco", "Ubuntu", "Fira Sans", "Roboto", "Arial", "Helvetica", sans-serif;
-    font-size: 13px;
-    overflow: hidden;
-    background-color: var(--main-bg);
+html body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--main-text);
+  overflow: hidden;
+  background: var(--main-bg);
+  -webkit-font-smoothing: antialiased;
 
-    .scrollbar {
-      scrollbar-color: var(--button) var(--line);
-      scrollbar-width: thin;
-      &::-webkit-scrollbar {
-        width: 8px;
-      }
-      &::-webkit-scrollbar-track {
-        background-color: var(--line);
-      }
-      &::-webkit-scrollbar-thumb {
-        background-color: var(--button);
-      }
+  #root {
+    height: 100%;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  .scrollbar {
+    scrollbar-color: var(--line2) transparent;
+    scrollbar-width: thin;
+    &::-webkit-scrollbar {
+      width: 6px;
     }
-
-    #root {
-      height: 100%;
+    &::-webkit-scrollbar-track {
+      background: transparent;
     }
-    :focus {
-      outline-style: none;
+    &::-webkit-scrollbar-thumb {
+      background: var(--line2);
+      border-radius: 8px;
     }
+  }
+  :focus {
+    outline-style: none;
   }
 }

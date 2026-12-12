@@ -1,158 +1,188 @@
 #header {
-  padding: 10px;
-  background-color: var(--line);
+  position: relative;
   display: flex;
-  flex-direction: row;
   flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  -moz-user-select: none;
+  gap: 14px;
+  min-height: 62px;
+  padding: 0 18px;
+  box-sizing: border-box;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
   -webkit-user-select: none;
+  -moz-user-select: none;
 
-  .title {
-    font-size: 17px;
-    font-weight: 400;
-    color: var(--sub-text);
-    cursor: default;
-    flex-shrink: 0;
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
   }
-
+  .brandMark {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--accent-line);
+    border-radius: 10px;
+    background: var(--highlight-bg);
+    svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--highlight);
+    }
+  }
+  .title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--main-text);
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    cursor: default;
+  }
   .rightButtons {
     display: flex;
-    flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
-    justify-content: flex-end;
-    height: 20px;
-
+    gap: 4px;
     button {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      background-color: transparent;
-      border: none;
+      justify-content: center;
+      width: 30px;
+      height: 32px;
+      padding: 6px;
+      margin: 0;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
       cursor: pointer;
-      outline: none;
-      padding: 0;
-      margin-left: 10px;
+      transition:
+        background 120ms,
+        border-color 120ms;
+      &:hover {
+        background: var(--hover-bg);
+      }
     }
-
+    svg {
+      width: 17px;
+      height: 17px;
+      fill: var(--sub-text);
+    }
     .separation {
-      height: 20px;
-      border-right: 1px solid var(--button);
-      margin-left: 10px;
+      height: 18px;
+      width: 1px;
+      background: var(--line);
+      margin: 0 5px;
     }
-
     .undoButton,
     .redoButton {
       position: relative;
       .count {
         position: absolute;
-        top: 10px;
-        left: 20px;
-        font-size: 10px;
+        top: 19px;
+        right: 1px;
         color: var(--sub-text);
-      }
-      &:hover svg {
-        fill: var(--highlight);
+        font-size: 9px;
       }
       &.disable {
-        cursor: unset;
-        svg {
-          opacity: 0.2;
-          fill: var(--sub-text);
+        opacity: 0.32;
+        cursor: default;
+        &:hover {
+          background: transparent;
         }
       }
     }
-
-    .heartButton {
-      &:hover svg,
-      &:focus svg {
-        fill: var(--confirm);
-      }
+    .heartButton:hover svg {
+      fill: var(--confirm);
     }
-
     .cloudSyncButton {
       position: relative;
-      svg {
-        width: 24px;
-      }
-      &:hover svg,
-      &:focus svg {
-        fill: var(--highlight);
-      }
       .syncBadge {
         position: absolute;
-        background-color: var(--warn);
-        height: 15px;
-        width: 15px;
-        top: -5px;
-        right: -5px;
+        top: -2px;
+        right: -2px;
+        display: grid;
+        place-items: center;
+        width: 14px;
+        height: 14px;
         border-radius: 50%;
-        font-size: 14px;
-        line-height: 14px;
-        font-weight: bold;
-        color: #fff;
-        text-shadow: 1px 1px 1px #00000050;
+        color: var(--surface);
+        background: var(--warn);
+        font-size: 10px;
+        font-weight: 700;
       }
-      .syncBadge.syncError {
-        background-color: var(--error);
+      .syncError {
+        background: var(--error);
       }
     }
-
     .syncStatus {
-      opacity: 0;
+      display: none;
+      position: absolute;
+      z-index: 5;
+      top: calc(100% + 6px);
+      right: 18px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
       color: var(--main-text);
-      &.pending {
-        transition: opacity 200ms;
-        opacity: 1;
-      }
+      background: var(--surface);
+      box-shadow: var(--panel-shadow);
+      font-size: 11px;
+      &.pending,
       &.upload,
       &.download,
-      &.delete {
-        opacity: 1;
-      }
-      &.complete {
-        transition: opacity 200ms 3s;
-        opacity: 0;
-      }
+      &.delete,
       &.signInRequired {
-        transition: opacity 200ms;
-        opacity: 1;
+        display: block;
       }
     }
-
-    .openInTabButton {
-      svg {
-        fill: none;
-        stroke: var(--sub-text);
-        stroke-width: 3;
-      }
-      &:hover svg,
-      &:focus svg {
-        stroke: var(--highlight);
-      }
-    }
-
-    .settingsButton {
-      &:hover svg,
-      &:focus svg {
-        fill: var(--highlight);
-        transform: rotate(90deg);
-      }
-    }
-
-    svg {
-      height: 20px;
-      width: 20px;
-      fill: var(--sub-text);
-      transition:
-        fill 100ms,
-        transform 300ms ease;
+    .openInTabButton svg {
+      fill: none;
+      stroke: var(--sub-text);
+      stroke-width: 3;
     }
   }
 }
-
-#popupPage.isInTab {
-  .openInTabButton {
+#popupPage.isInTab .openInTabButton {
+  display: none;
+}
+@media (max-width: 560px) {
+  #header {
+    min-height: 56px;
+    padding: 0 12px;
+    gap: 8px;
+    .brand {
+      gap: 7px;
+    }
+    .brandMark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+    .title {
+      font-size: 13px;
+    }
+    .rightButtons {
+      gap: 1px;
+      button {
+        width: 27px;
+        height: 30px;
+        padding: 5px;
+      }
+    }
+    .rightButtons .separation {
+      margin: 0 2px;
+    }
+  }
+}
+@media (max-width: 380px) {
+  #header .title {
     display: none;
   }
 }

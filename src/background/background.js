@@ -1,5 +1,6 @@
 import browser from "webextension-polyfill";
 import log from "loglevel";
+import { getLiveSession } from "./liveSession";
 import {
   setAutoSave,
   handleTabUpdated,
@@ -133,6 +134,8 @@ const onMessageListener = async (request, sender, sendResponse) => {
     case "getCurrentSession":
       const currentSession = await loadCurrentSession("", [], request.property).catch(() => {});
       return currentSession;
+    case "getLiveSession":
+      return getLiveSession();
     case "signInGoogle":
       return await signInGoogle();
     case "signOutGoogle":

@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import browser from "webextension-polyfill";
 import log from "loglevel";
-import url from "url";
 import {
   initSettings,
   getSettings,
@@ -24,7 +23,11 @@ import OptionsArea from "./OptionsArea";
 import SessionsArea, { getSortedSessions } from "./SessionsArea";
 import SessionDetailsArea from "./SessionDetailsArea";
 import Notification from "./Notification";
-import SaveArea from "./SaveArea";
+import SaveSessionModalContent from "./SaveSessionModalContent";
+import CurrentSession from "./CurrentSession";
+import { buildLiveSession, LIVE_SESSION_ID } from "../../common/liveSession";
+import { localDayKey } from "../../common/relativeDate";
+import { watchLiveSession } from "../actions/watchLiveSession";
 import Menu from "./Menu";
 import Modal from "./Modal";
 import Error from "./Error";
@@ -37,14 +40,21 @@ const logDir = "popup/components/PopupPage";
 export default class PopupPage extends Component {
   constructor(props) {
     super(props);
+    const liveSession = buildLiveSession([], {
+      name: browser.i18n.getMessage("currentSessionLabel")
+    });
     this.state = {
+      liveSession,
+      liveLoading: true,
+      liveError: false,
+      dateNow: Date.now(),
       sessions: [],
       searchInfo: [],
       isInitSessions: false,
-      selectedSession: {},
+      selectedSession: liveSession,
       filterValue: "_displayAll",
       sortValue: "newest",
-      isShowSearchBar: false,
+      searchValue: "",
       searchWords: [],
       searchedSessionIds: [],
       isInTab: false,
@@ -87,18 +97,108 @@ export default class PopupPage extends Component {
     this.optionsAreaElement = React.createRef();
     this.searchBarElement = React.createRef();
     this.sessionsAreaElement = React.createRef();
-    this.saveAreaElement = React.createRef();
-
-    this.init();
+    this.saveButtonElement = React.createRef();
+    this.liveEntryElement = React.createRef();
+    this.modalKey = 0;
+    this.selectionRevision = 0;
+    this.selectedId = LIVE_SESSION_ID;
   }
+
+  componentDidMount() {
+    this.mounted = true;
+    this.init();
+    this.dayTimer = setInterval(this.updateDay, 60000);
+    window.addEventListener("focus", this.handleFocus);
+    document.addEventListener("visibilitychange", this.handleVisibility);
+  }
+
+  componentWillUnmount() {
+    this.handleUnload();
+  }
+
+  updateDay = () => {
+    const now = Date.now();
+    if (localDayKey(now) !== localDayKey(this.state.dateNow)) this.setState({ dateNow: now });
+  };
+
+  handleFocus = () => {
+    this.updateDay();
+    this.liveObserver?.refresh();
+  };
+  handleVisibility = () => {
+    if (!document.hidden) this.handleFocus();
+  };
+
+  handleLiveSession = liveSession => {
+    this.setState(previous => ({
+      liveSession,
+      liveLoading: false,
+      liveError: false,
+      selectedSession: previous.selectedSession.isLive ? liveSession : previous.selectedSession
+    }));
+  };
+
+  handleSettingsChange = (changes, area) => {
+    handleSettingsChange(changes, area);
+    if (changes.Settings) {
+      this.setState({ dateNow: Date.now() });
+      if (!changes.Settings.newValue?.ifSavePrivateWindow) {
+        // Hide private inventory immediately, even if the next browser query fails.
+        this.setState(previous => {
+          const windows = Object.keys(previous.liveSession.windows).map(id => ({
+            ...previous.liveSession.windowsInfo[id],
+            tabs: Object.values(previous.liveSession.windows[id])
+          }));
+          const liveSession = buildLiveSession(windows, {
+            name: previous.liveSession.name,
+            now: previous.liveSession.date
+          });
+          return {
+            liveSession,
+            selectedSession: previous.selectedSession.isLive
+              ? liveSession
+              : previous.selectedSession
+          };
+        });
+      }
+      if (
+        changes.Settings.oldValue?.ifSavePrivateWindow !==
+        changes.Settings.newValue?.ifSavePrivateWindow
+      )
+        this.liveObserver?.refresh();
+    }
+  };
+
+  focusSearch = initialCharacter => {
+    this.searchBarElement.current?.focus();
+    if (typeof initialCharacter === "string") this.changeSearchWord(initialCharacter);
+  };
+
+  handleCurrentKeyDown = event => {
+    if (event.key === "ArrowDown") {
+      const sorted = getSortedSessions(
+        this.state.sessions,
+        this.state.sortValue,
+        this.state.filterValue,
+        this.state.searchWords,
+        this.state.searchedSessionIds
+      );
+      if (sorted[0]) this.selectSession(sorted[0].id);
+      event.preventDefault();
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      this.focusSearch(event.key);
+      event.preventDefault();
+    }
+  };
 
   init = async () => {
     await initSettings();
+    if (!this.mounted) return;
     overWriteLogLevel();
     updateLogLevel();
     log.info(logDir, "init()");
 
-    const isInTab = url.parse(location.href).hash == "#inTab";
+    const isInTab = location.hash === "#inTab";
     if (!isInTab) {
       document.body.style.width = `${getSettings("popupWidthV2")}px`;
       document.body.style.height = `${getSettings("popupHeight")}px`;
@@ -106,6 +206,7 @@ export default class PopupPage extends Component {
         const popupUrl = "../popup/index.html#inTab";
         openUrl(popupUrl);
         window.close();
+        return;
       }
     } else {
       document.documentElement.style.height = "100%";
@@ -113,7 +214,7 @@ export default class PopupPage extends Component {
     }
 
     this.themeClass = getSettings("theme") + "-theme";
-    document.body.classList.add(this.themeClass)
+    document.body.classList.add(this.themeClass);
 
     this.setState({
       sortValue: getSettings("sortValue") || "newest",
@@ -121,11 +222,16 @@ export default class PopupPage extends Component {
       sidebarWidth: getSettings("sidebarWidth")
     });
 
+    this.liveObserver = watchLiveSession(browser, {
+      onSession: this.handleLiveSession,
+      onError: () => this.setState({ liveLoading: false, liveError: true })
+    });
     const isInit = await browser.runtime.sendMessage({ message: "getInitState" });
+    if (!this.mounted) return;
     if (!isInit) this.setState({ error: { isError: true, type: "indexedDB" } });
 
     this.firstFilterValue = getSettings("filterValue");
-    this.firstSelectedSessionId = getSettings("selectedSessionId");
+    this.setState({ filterValue: this.firstFilterValue || "_displayAll" });
 
     const keys = ["id", "name", "date", "tag", "tabsNumber", "windowsNumber", "lastEditedTime"];
     this.port = Math.random();
@@ -137,15 +243,7 @@ export default class PopupPage extends Component {
       port: this.port
     });
 
-    if (this.firstSelectedSessionId) {
-      const selectedSession = await getSessions(this.firstSelectedSessionId, keys);
-      if (selectedSession) {
-        this.setState({ sessions: this.state.sessions.concat([selectedSession]) });
-        this.selectSession(this.firstSelectedSessionId);
-      }
-    }
-
-    browser.storage.local.onChanged.addListener(handleSettingsChange);
+    browser.storage.local.onChanged.addListener(this.handleSettingsChange);
     window.addEventListener("unload", this.handleUnload, { once: true });
     browser.runtime.sendMessage({ message: "updateUndoStatus" });
     browser.runtime.sendMessage({ message: "updateTrackingStatus" });
@@ -173,7 +271,7 @@ export default class PopupPage extends Component {
     const includesAutoSaveToSync = getSettings("includesAutoSaveToSync");
     if (!shouldShowCloudSync) return false;
 
-    const shouldDelete = removedQueue.length > 0;
+    const shouldDelete = (removedQueue || []).length > 0;
     const shouldUpload = sessions
       .filter(session => !session.tag.includes("temp"))
       .filter(
@@ -218,93 +316,85 @@ export default class PopupPage extends Component {
     }
   };
 
-  handleResponseAllSessions = async request => {
-    if (request.port != this.port) return;
-    const sessions = request.sessions.filter(session => session.id !== this.firstSelectedSessionId);
-    this.setState({
-      sessions: this.state.sessions.concat(sessions),
-      filterValue: this.firstFilterValue || "_displayAll"
-    });
+  handleResponseAllSessions = request => {
+    if (request.port !== this.port || !this.mounted) return;
+    this.setState(
+      previous => ({
+        sessions: [
+          ...new Map(
+            previous.sessions.concat(request.sessions).map(session => [session.id, session])
+          ).values()
+        ]
+      }),
+      () => {
+        this.searchSessions(this.state.searchValue);
+        if (request.isEnd) this.finishSessionLoad();
+      }
+    );
+  };
 
-    if (request.isEnd) {
-      this.changeFilterValue(this.firstFilterValue);
-      const needsSync = this.calcNeedsSync(this.state.sessions);
-      const syncStatus = await browser.runtime.sendMessage({ message: "getSyncStatus" });
-      this.updateTagList(this.state.sessions);
-      this.setState({
+  finishSessionLoad = async () => {
+    const [syncStatus, searchInfo] = await Promise.all([
+      browser.runtime.sendMessage({ message: "getSyncStatus" }),
+      browser.runtime.sendMessage({ message: "getsearchInfo" })
+    ]);
+    if (!this.mounted) return;
+    this.updateTagList(this.state.sessions);
+    this.setState(
+      {
         isInitSessions: true,
-        needsSync: needsSync,
-        syncStatus: syncStatus
-      });
-
-      const searchInfo = await browser.runtime.sendMessage({ message: "getsearchInfo" });
-      this.setState({ searchInfo: searchInfo });
-    }
+        needsSync: this.calcNeedsSync(this.state.sessions),
+        syncStatus,
+        searchInfo: searchInfo || []
+      },
+      () => this.searchSessions(this.state.searchValue)
+    );
   };
 
   changeSessions = async request => {
-    log.info(logDir, "changeSessions()", request);
-    let sessions;
-    let searchInfo;
-    let selectedSession = this.state.selectedSession;
-    let needsSync = true;
-
-    switch (request.message) {
-      case "saveSession": {
-        const newSession = request.session;
-        sessions = this.state.sessions.concat(newSession);
-        searchInfo = this.state.searchInfo.concat(makeSearchInfo(newSession));
-        needsSync = !request.saveBySync;
-        this.updateTagList([newSession]);
-        break;
-      }
-      case "updateSession": {
-        const newSession = request.session;
-        const newSearchInfo = makeSearchInfo(newSession);
-        if (newSession.id === selectedSession.id) selectedSession = newSession;
-
-        sessions = this.state.sessions;
-        searchInfo = this.state.searchInfo;
-        const sessionIndex = sessions.findIndex(session => session.id === newSession.id);
-        const infoIndex = searchInfo.findIndex(info => info.id === newSearchInfo.id);
-        if (sessionIndex === -1) {
-          sessions = this.state.sessions.concat(newSession);
-          searchInfo = this.state.searchInfo.concat(newSearchInfo);
-        } else {
-          sessions.splice(sessionIndex, 1, newSession);
-          searchInfo.splice(infoIndex, 1, newSearchInfo);
-        }
-        needsSync = !request.saveBySync;
-        this.updateTagList([newSession]);
-        break;
-      }
-      case "deleteSession": {
-        const deletedSessionId = request.id;
-        if (deletedSessionId === selectedSession.id) selectedSession = {};
-
-        sessions = this.state.sessions;
-        searchInfo = this.state.searchInfo;
-        const sessionIndex = sessions.findIndex(session => session.id === deletedSessionId);
-        const infoIndex = searchInfo.findIndex(info => info.id === deletedSessionId);
-        if (sessionIndex === -1) return;
-        sessions.splice(sessionIndex, 1);
-        searchInfo.splice(infoIndex, 1);
-        break;
-      }
-      case "deleteAll": {
-        const keys = ["id", "name", "date", "tag", "tabsNumber", "windowsNumber"];
-        sessions = await getSessions(null, keys);
-        searchInfo = [];
-        selectedSession = {};
-        break;
-      }
+    if (request.message === "deleteAll") {
+      this.selectionRevision++;
+      this.selectedId = LIVE_SESSION_ID;
+      this.port++;
+      this.setState({
+        sessions: [],
+        searchInfo: [],
+        tagList: [],
+        selectedSession: this.state.liveSession
+      });
+      return;
     }
-    this.setState({
-      sessions: sessions,
-      searchInfo: searchInfo,
-      selectedSession: selectedSession,
-      needsSync: needsSync
-    });
+    const session = request.session;
+    const changedId = request.id || session?.id;
+    if (changedId === this.selectedId) {
+      this.selectionRevision++;
+      if (request.message === "deleteSession") this.selectedId = LIVE_SESSION_ID;
+    }
+    if (session) this.updateTagList([session]);
+    this.setState(
+      previous => {
+        const removing = request.message === "deleteSession";
+        const id = removing ? request.id : session.id;
+        const sessions = previous.sessions.filter(item => item.id !== id);
+        const searchInfo = previous.searchInfo.filter(item => item.id !== id);
+        if (!removing) {
+          sessions.push(session);
+          searchInfo.push(makeSearchInfo(session));
+        }
+        return {
+          sessions,
+          searchInfo,
+          needsSync: !request.saveBySync,
+          selectedSession:
+            previous.selectedSession.id === id
+              ? removing
+                ? previous.liveSession
+                : session
+              : previous.selectedSession
+        };
+      },
+      () => this.searchSessions(this.state.searchValue)
+    );
   };
 
   handleUpdateSyncStatus = request => {
@@ -322,7 +412,14 @@ export default class PopupPage extends Component {
   };
 
   handleUnload = () => {
-    browser.storage.local.onChanged.removeListener(handleSettingsChange);
+    this.mounted = false;
+    this.liveObserver?.dispose();
+    clearInterval(this.dayTimer);
+    browser.storage.local.onChanged.removeListener(this.handleSettingsChange);
+    browser.runtime.onMessage.removeListener(this.handleMessage);
+    window.removeEventListener("unload", this.handleUnload);
+    window.removeEventListener("focus", this.handleFocus);
+    document.removeEventListener("visibilitychange", this.handleVisibility);
   };
 
   changeFilterValue = value => {
@@ -337,84 +434,76 @@ export default class PopupPage extends Component {
     setSettings("sortValue", value);
   };
 
-  toggleSearchBar = (isShow = !this.state.isShowSearchBar) => {
-    this.setState({ isShowSearchBar: isShow });
-    if (isShow) this.searchBarElement.current?.focus();
-    else {
-      this.changeSearchWord("");
-      this.sessionsAreaElement.current?.focus();
-    }
-  };
-
-  changeSearchWord = (searchWord, isEnter = false) => {
-    log.info(logDir, "changeSearchValue()", searchWord);
-    this.searchSessions(searchWord);
+  changeSearchWord = (searchValue, isEnter = false) => {
+    this.setState({ searchValue });
+    const { searchWords, searchedSessionIds } = this.searchSessions(searchValue);
     if (isEnter) {
-      const { sessions, sortValue, filterValue, searchWords, searchedSessionIds } = this.state;
-      const sortedSessions = getSortedSessions(
-        sessions,
-        sortValue,
-        filterValue,
+      const sorted = getSortedSessions(
+        this.state.sessions,
+        this.state.sortValue,
+        this.state.filterValue,
         searchWords,
         searchedSessionIds
       );
-      if (sortedSessions.length === 0) return;
-      this.selectSession(sortedSessions[0].id);
-      this.sessionsAreaElement.current.focus();
-      if (searchWord === "") this.toggleSearchBar(false);
+      if (sorted[0]) this.selectSession(sorted[0].id);
     }
   };
 
-  searchSessions = searchWord => {
-    log.info(logDir, "searchSessions()", searchWord);
-    const searchWords = searchWord.trim().toLowerCase().split(" ");
-    this.setState({ searchWords: searchWords });
-    if (searchWords.length === 0) return;
-
-    const matchedIdsBySessionName = this.state.sessions
+  searchSessions = searchValue => {
+    const searchWords = searchValue.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const byName = this.state.sessions
       .filter(session => searchWords.every(word => session.name.toLowerCase().includes(word)))
       .map(session => session.id);
-
-    const matchedIdsByTabTitle = this.state.searchInfo
+    const byTitle = this.state.searchInfo
       .filter(info => searchWords.every(word => info.tabsTitle.includes(word)))
       .map(info => info.id);
-
-    const searchedSessionIds = Array.from(
-      new Set(matchedIdsBySessionName.concat(matchedIdsByTabTitle))
-    );
-    this.setState({ searchedSessionIds: searchedSessionIds });
-    log.info(logDir, "=>searchSessions()", searchedSessionIds);
+    const searchedSessionIds = [...new Set(byName.concat(byTitle))];
+    this.setState({ searchWords, searchedSessionIds });
+    return { searchWords, searchedSessionIds };
   };
 
-  selectSession = async id => {
-    if (id === this.state.selectedSession.id) return;
-    log.info(logDir, "selectSession()", id);
-
-    let selectedSession = this.state.sessions.find(session => session.id === id);
-    this.setState({ selectedSession: selectedSession || {} });
-    setSettings("selectedSessionId", id);
-
-    selectedSession = await getSessions(id);
-    if (!selectedSession) return;
-    if (selectedSession.id !== this.state.selectedSession.id) return;
-    this.setState({ selectedSession: selectedSession || {} });
+  selectSession = async (id, knownSession = null) => {
+    const revision = ++this.selectionRevision;
+    this.selectedId = id;
+    if (id === LIVE_SESSION_ID) {
+      this.setState({ selectedSession: this.state.liveSession });
+      this.liveEntryElement.current?.focus();
+      return;
+    }
+    const selectedSession = knownSession || this.state.sessions.find(session => session.id === id);
+    this.setState({ selectedSession: selectedSession || { id, name: "" } });
+    if (knownSession) return;
+    try {
+      const fullSession = await getSessions(id);
+      if (this.mounted && revision === this.selectionRevision && fullSession)
+        this.setState({ selectedSession: fullSession });
+    } catch (error) {
+      if (this.mounted && revision === this.selectionRevision)
+        this.openNotification({
+          message: browser.i18n.getMessage("failedLoadSessionLabel"),
+          type: "error"
+        });
+    }
   };
 
   saveSession = async (name, property) => {
     log.info(logDir, "saveSession()", name, property);
     try {
       const savedSession = await sendSessionSaveMessage(name, property);
-      this.selectSession(savedSession.id);
+      if (!this.mounted) return savedSession;
+      await this.selectSession(savedSession.id, savedSession);
       this.openNotification({
         message: browser.i18n.getMessage("sessionSavedLabel"),
         type: "success",
         duration: 2000
       });
+      return savedSession;
     } catch (e) {
       this.openNotification({
         message: browser.i18n.getMessage("failedSaveSessionLabel"),
         type: "error"
       });
+      return null;
     }
   };
 
@@ -508,15 +597,18 @@ export default class PopupPage extends Component {
         items: this.state.menu.items
       }
     });
-    this.lastFocusedElement.focus();
+    this.lastFocusedElement?.focus();
   };
 
   openModal = (title, contentComponent) => {
+    if (this.modalBusy) return;
     log.info(logDir, "openModal", title);
     this.lastFocusedElement = document.activeElement;
     this.setState({
       modal: {
         isOpen: true,
+        isBusy: false,
+        key: ++this.modalKey,
         title: title,
         content: contentComponent
       }
@@ -524,14 +616,41 @@ export default class PopupPage extends Component {
   };
 
   closeModal = () => {
-    this.setState({
-      modal: {
-        isOpen: false,
-        title: this.state.modal.title,
-        content: this.state.modal.content
+    if (this.modalBusy) return;
+    this.setState(
+      {
+        modal: {
+          isOpen: false,
+          title: this.state.modal.title,
+          content: this.state.modal.content
+        }
+      },
+      () => {
+        const target = this.lastFocusedElement?.isConnected
+          ? this.lastFocusedElement
+          : this.sessionsAreaElement.current?.querySelector(".isSelected .selectButton") ||
+            this.liveEntryElement.current;
+        target?.focus();
       }
-    });
-    this.lastFocusedElement.focus();
+    );
+  };
+
+  setModalBusy = isBusy => {
+    this.modalBusy = isBusy;
+    this.setState(previous => ({ modal: { ...previous.modal, isBusy } }));
+  };
+
+  openSaveDialog = () => {
+    if (this.modalBusy) return;
+    this.openModal(
+      browser.i18n.getMessage("saveSessionLabel"),
+      <SaveSessionModalContent
+        saveSession={this.saveSession}
+        closeModal={this.closeModal}
+        setBusy={this.setModalBusy}
+      />
+    );
+    this.lastFocusedElement = this.saveButtonElement.current;
   };
 
   render() {
@@ -556,14 +675,24 @@ export default class PopupPage extends Component {
               sessions={this.state.sessions || []}
               filterValue={this.state.filterValue}
               sortValue={this.state.sortValue}
-              toggleSearchBar={this.toggleSearchBar}
-              isShowSearchBar={this.state.isShowSearchBar}
+              searchValue={this.state.searchValue}
               changeSearchWord={this.changeSearchWord}
               changeFilter={this.changeFilterValue}
               changeSort={this.changeSortValue}
               optionsAreaRef={this.optionsAreaElement}
               searchBarRef={this.searchBarElement}
               sessionsAreaRef={this.sessionsAreaElement}
+            />
+            <CurrentSession
+              session={this.state.liveSession}
+              selected={this.state.selectedSession.isLive}
+              loading={this.state.liveLoading}
+              error={this.state.liveError}
+              onSelect={() => this.selectSession(LIVE_SESSION_ID)}
+              onRetry={() => this.liveObserver?.refresh()}
+              buttonRef={this.liveEntryElement}
+              onKeyDown={this.handleCurrentKeyDown}
+              now={this.state.dateNow}
             />
             <Error error={this.state.error} />
             <SessionsArea
@@ -577,23 +706,22 @@ export default class PopupPage extends Component {
               removeSession={this.removeSession}
               selectSession={this.selectSession}
               openMenu={this.openMenu}
-              toggleSearchBar={this.toggleSearchBar}
+              focusSearch={this.focusSearch}
+              now={this.state.dateNow}
               isInitSessions={this.state.isInitSessions}
               error={this.state.error}
               sessionsAreaRef={this.sessionsAreaElement}
               optionsAreaRef={this.optionsAreaElement.current}
-              saveAreaRef={this.saveAreaElement.current}
-            />
-            <SaveArea
-              openMenu={this.openMenu}
-              saveSession={this.saveSession}
-              saveAreaRef={this.saveAreaElement}
-              sessionsAreaRef={this.sessionsAreaElement.current}
             />
           </div>
           <div className="column">
             <SessionDetailsArea
               session={this.state.selectedSession}
+              openSaveDialog={this.openSaveDialog}
+              saveButtonRef={this.saveButtonElement}
+              now={this.state.dateNow}
+              liveError={this.state.liveError}
+              liveLoading={this.state.liveLoading}
               searchWords={
                 this.state.searchedSessionIds.includes(this.state.selectedSession.id)
                   ? this.state.searchWords

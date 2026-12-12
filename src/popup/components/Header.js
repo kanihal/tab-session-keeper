@@ -11,6 +11,7 @@ import HeartIcon from "../icons/heart.svg";
 import CloudSyncIcon from "../icons/cloudSync.svg";
 import ExpandIcon from "../icons/expand.svg";
 import SettingsIcon from "../icons/settings.svg";
+import WindowIcon from "../icons/newWindow.svg";
 import "../styles/Header.scss";
 
 const logDir = "popup/components/Header";
@@ -67,7 +68,12 @@ export default props => {
 
   return (
     <div id="header">
-      <div className="title">Tab Session Manager</div>
+      <div className="brand">
+        <span className="brandMark" aria-hidden="true">
+          <WindowIcon />
+        </span>
+        <div className="title">Tab Session Manager</div>
+      </div>
       <div className="rightButtons">
         {shouldShowCloudSync && <SyncStatus syncStatus={syncStatus} />}
         <button

@@ -4,6 +4,7 @@ import browser from "webextension-polyfill";
 import { getSettings } from "src/settings/settings";
 import { sendOpenMessage } from "../actions/controlSessions";
 import SessionItem from "./SessionItem";
+import { LIVE_SESSION_ID } from "../../common/liveSession";
 import "../styles/SessionsArea.scss";
 
 const matchesFilter = (tags, filterValue) => {
@@ -101,25 +102,20 @@ export default class SessionsArea extends Component {
   };
 
   handleKeyDown = e => {
-    const { selectSession, optionsAreaRef, saveAreaRef, selectedSessionId } = this.props;
+    const { selectSession, selectedSessionId } = this.props;
 
     if (e.key === "ArrowUp") {
-      selectSession(this.prevSession.id);
+      if (this.prevSession) selectSession(this.prevSession.id);
       e.preventDefault();
     } else if (e.key === "ArrowDown") {
-      selectSession(this.nextSession.id);
-      e.preventDefault();
-    } else if (e.key === "Tab" && e.shiftKey) {
-      optionsAreaRef.focus();
-      e.preventDefault();
-    } else if (e.key === "Tab" && !e.shiftKey) {
-      saveAreaRef.focus();
+      if (this.nextSession) selectSession(this.nextSession.id);
       e.preventDefault();
     } else if (e.key === "Enter" && e.shiftKey) {
       const openBehavior = getSettings("openButtonBehavior");
       sendOpenMessage(selectedSessionId, openBehavior);
-    } else if (e.key !== "Enter" && !e.shiftKey) {
-      this.props.toggleSearchBar(true);
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      this.props.focusSearch(e.key);
+      e.preventDefault();
     }
   };
 
@@ -130,7 +126,7 @@ export default class SessionsArea extends Component {
     if (
       filterValue !== prevFilterValue ||
       sortValue !== prevSortValue ||
-      searchWords.join() !== prevSearchWords.join()
+      searchWords.join() !== (prevSearchWords || []).join()
     )
       this.scrollTo(0);
     this.prevFilterValue = filterValue;
@@ -169,7 +165,7 @@ export default class SessionsArea extends Component {
     const order = sortedSessions.findIndex(sortedSession => sortedSession.id === selectedSessionId);
     const maxOrder = sortedSessions.length - 1;
     this.nextSession = sortedSessions[order < maxOrder ? order + 1 : maxOrder];
-    this.prevSession = sortedSessions[order > 0 ? order - 1 : 0];
+    this.prevSession = order > 0 ? sortedSessions[order - 1] : { id: LIVE_SESSION_ID };
 
     const shouldShowNoSessionMessage =
       isInitSessions &&
@@ -189,12 +185,17 @@ export default class SessionsArea extends Component {
         tabIndex="0"
         onKeyDown={this.handleKeyDown}
       >
+        <div className="sessionListHeading">
+          <span>{browser.i18n.getMessage("savedSessionsLabel")}</span>
+          <span className="sessionCount">{sortedSessions.length}</span>
+        </div>
         {sessions.map(
           session =>
             matchesFilter(session.tag, filterValue) &&
             matchesSearch(searchWords, session.id, searchedSessionIds) && (
               <SessionItem
                 session={session}
+                now={this.props.now}
                 isSelected={selectedSessionId === session.id}
                 isTracking={trackingSessions.includes(session.id)}
                 ref={selectedSessionId === session.id ? this.selectedItemRef : null}

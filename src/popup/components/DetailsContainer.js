@@ -46,19 +46,32 @@ const EditButton = props => (
 );
 
 const TabContainer = props => {
-  const { tab, windowId, allTabsNumber, searchWords, handleRemoveTab } = props;
+  const { tab, windowId, allTabsNumber, searchWords, handleRemoveTab, isLive } = props;
   const handleRemoveClick = () => {
     handleRemoveTab(windowId, tab.id);
   };
 
   const handleOpenClick = e => {
-    if (e.button === 0) openUrl(tab.url, tab.title, true);
-    else if (e.button === 1) openUrl(tab.url, tab.title, false);
+    if (isLive) {
+      browser.tabs
+        .update(tab.id, { active: true })
+        .then(() => browser.windows.update(Number(windowId), { focused: true }))
+        .catch(() => {});
+      return;
+    }
+    openUrl(tab.url, tab.title, true);
   };
 
   return (
     <div className="tabContainer">
-      <button className="tabButton" onMouseUp={handleOpenClick} title={`${tab.title}\n${tab.url}`}>
+      <button
+        className="tabButton"
+        onClick={handleOpenClick}
+        onAuxClick={event => {
+          if (!isLive && event.button === 1) openUrl(tab.url, tab.title, false);
+        }}
+        title={`${tab.title}\n${tab.url}`}
+      >
         <FavIcon favIconUrl={tab.favIconUrl} />
         <span className="tabTitle">
           <Highlighter
@@ -69,7 +82,7 @@ const TabContainer = props => {
         </span>
       </button>
       <div className="buttonsContainer">
-        {allTabsNumber > 1 && <RemoveButton handleClick={handleRemoveClick} />}
+        {!isLive && allTabsNumber > 1 && <RemoveButton handleClick={handleRemoveClick} />}
       </div>
     </div>
   );
@@ -95,7 +108,11 @@ class WindowContainer extends Component {
   };
 
   handleOpenClick = () => {
-    const { sessionId, windowId } = this.props;
+    const { sessionId, windowId, isLive } = this.props;
+    if (isLive) {
+      browser.windows.update(Number(windowId), { focused: true }).catch(() => {});
+      return;
+    }
     sendOpenMessage(sessionId, "openInNewWindow", windowId);
   };
 
@@ -120,14 +137,15 @@ class WindowContainer extends Component {
       windowsNumber,
       allTabsNumber,
       searchWords,
-      handleRemoveTab
+      handleRemoveTab,
+      isLive
     } = this.props;
     const sortedTabs = Object.values(tabs).sort((a, b) => a.index - b.index);
-    const isIncognito = Object.values(tabs)[0].incognito;
+    const isIncognito = Object.values(tabs)[0]?.incognito;
 
     return (
       <div className={`windowContainer ${this.state.isCollapsed ? "isCollapsed" : ""}`}>
-        <div className="windowInfo" onContextMenu={this.handleEditClick}>
+        <div className="windowInfo" onContextMenu={isLive ? undefined : this.handleEditClick}>
           <div className="leftWrapper">
             <button className="collapseButton" onClick={this.toggleCollapsed}>
               <CollapseIcon />
@@ -146,7 +164,7 @@ class WindowContainer extends Component {
             <button
               className="windowTitle"
               onClick={this.handleOpenClick}
-              title={browser.i18n.getMessage("openInNewWindowLabel")}
+              title={isLive ? windowTitle : browser.i18n.getMessage("openInNewWindowLabel")}
             >
               {windowTitle ||
                 Object.values(tabs).find(tab => tab.active)?.title ||
@@ -155,14 +173,15 @@ class WindowContainer extends Component {
             <span className="tabsNumber">{this.getTabsNumberText()}</span>
           </div>
           <div className="buttonsContainer">
-            <EditButton handleClick={this.handleEditClick} />
-            {windowsNumber > 1 && <RemoveButton handleClick={this.handleRemoveClick} />}
+            {!isLive && <EditButton handleClick={this.handleEditClick} />}
+            {!isLive && windowsNumber > 1 && <RemoveButton handleClick={this.handleRemoveClick} />}
           </div>
         </div>
         <div className="tabs">
           {Object.values(sortedTabs).map(tab => (
             <TabContainer
               tab={tab}
+              isLive={isLive}
               windowId={windowId}
               allTabsNumber={allTabsNumber}
               searchWords={searchWords}
@@ -193,6 +212,7 @@ export default props => {
     <div className="detailsContainer scrollbar">
       {Object.keys(session.windows).map(windowId => (
         <WindowContainer
+          isLive={session.isLive}
           tabs={session.windows[windowId]}
           windowTitle={session?.windowsInfo?.[windowId]?.title}
           windowId={windowId}

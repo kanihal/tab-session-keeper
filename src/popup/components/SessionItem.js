@@ -7,7 +7,7 @@ import { generateTagLabel, generateTagIcon } from "../actions/generateTagLabel";
 import generateWindowsInfo from "../actions/generateWindowsInfo";
 import SessionMenuItems from "./SessionMenuItems";
 import OpenMenuItems from "./OpenMenuItems";
-import moment from "moment";
+import SessionDate from "./SessionDate";
 import NewWindowIcon from "../icons/newWindow.svg";
 import DeleteIcon from "../icons/delete.svg";
 import "../styles/SessionItem.scss";
@@ -50,14 +50,15 @@ export default class Session extends Component {
   }
 
   render() {
-    const { session, isSelected, isTracking, order, searchWords,
-      handleSessionSelect } = this.props;
+    const { session, isSelected, isTracking, order, searchWords, handleSessionSelect } = this.props;
 
     return (
-      <div className={`sessionItem ${isSelected ? "isSelected" : ""} ${isTracking ? "isTracking" : ""}`}
+      <div
+        className={`sessionItem ${isSelected ? "isSelected" : ""} ${isTracking ? "isTracking" : ""}`}
         style={{ order: order }}
       >
-        <button className="selectButton"
+        <button
+          className="selectButton"
           onClick={() => handleSessionSelect(session.id)}
           onDoubleClick={this.handleOpenClick}
           onContextMenu={this.handleSessionRightClick}
@@ -82,7 +83,7 @@ export default class Session extends Component {
             <span className="windowsInfo">
               {generateWindowsInfo(session.windowsNumber, session.tabsNumber)}
             </span>
-            <span className="date">{moment(session.date).format(getSettings("dateFormat"))}</span>
+            <SessionDate timestamp={session.date} now={this.props.now} />
           </div>
         </button>
 
