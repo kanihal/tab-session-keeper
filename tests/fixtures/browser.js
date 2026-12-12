@@ -101,6 +101,12 @@ const browser = {
           });
           return structuredClone(session);
         }
+        case "update": {
+          const session = structuredClone(request.session);
+          sessions = sessions.map(item => (item.id === session.id ? session : item));
+          browser.runtime.onMessage.emit({ message: "updateSession", session });
+          return;
+        }
         case "updateUndoStatus":
           browser.runtime.onMessage.emit({
             message: "updateUndoStatus",
@@ -150,6 +156,12 @@ const browser = {
     },
     create: async value => {
       actions.push({ type: "createTab", value });
+    },
+    remove: async id => {
+      windows = windows
+        .map(window => ({ ...window, tabs: window.tabs.filter(tab => tab.id !== id) }))
+        .filter(window => window.tabs.length);
+      browser.tabs.onRemoved.emit(id);
     }
   },
   windows: {
@@ -159,7 +171,8 @@ const browser = {
     getAll: async () => structuredClone(windows),
     update: async (id, value) => {
       actions.push({ type: "focusWindow", id, value });
-    }
+    },
+    remove: async id => browser.preview.removeWindow(id)
   },
   permissions: { contains: async () => false },
   preview: {

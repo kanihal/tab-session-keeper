@@ -16,7 +16,7 @@
       box-sizing: border-box;
       width: 100%;
       .buttonsContainer {
-        display: none;
+        display: flex;
         gap: 2px;
         padding-right: 7px;
         flex-shrink: 0;
@@ -35,7 +35,11 @@
             background: var(--surface);
           }
         }
+        .editButton {
+          display: none;
+        }
         .removeButton {
+          opacity: 0.45;
           svg {
             transform: rotate(45deg);
           }
@@ -49,8 +53,11 @@
       }
       &:hover,
       &:focus-within {
-        .buttonsContainer {
-          display: flex;
+        .editButton {
+          display: grid;
+        }
+        .removeButton {
+          opacity: 1;
         }
       }
     }

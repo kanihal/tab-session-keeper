@@ -145,10 +145,11 @@ test("live refresh preserves a saved selection and shows new tabs when live is s
   assert.ok(root.querySelector("#sessionDetailArea").textContent.includes("New live tab"));
   assert.equal(
     root.querySelectorAll(
-      "#sessionDetailArea .removeButton, #sessionDetailArea .editButton, #sessionDetailArea .remove, #sessionDetailArea .open"
+      "#sessionDetailArea .editButton, #sessionDetailArea .remove, #sessionDetailArea .open"
     ).length,
     0
   );
+  assert.ok(root.querySelectorAll("#sessionDetailArea .removeButton").length > 0);
 });
 
 test("live tab activation focuses the existing tab and window without opening a duplicate", async () => {
@@ -435,4 +436,41 @@ test("Save appears only in Current session and returns when it is selected again
     await pause(10);
   });
   assert.ok(root.querySelector("#modalBackground.isOpen"));
+});
+
+test("remove buttons close live tabs and windows and edit saved sessions", async () => {
+  const detail = () => root.querySelector("#sessionDetailArea");
+  const tabTitles = () => [...detail().querySelectorAll(".tabTitle")].map(el => el.textContent);
+  assert.ok(app.state.selectedSession.isLive);
+  assert.ok(tabTitles().includes("Reference material"));
+  await act(async () => {
+    const row = [...detail().querySelectorAll(".tabContainer")].find(el =>
+      el.textContent.includes("Reference material")
+    );
+    click(row.querySelector(".removeButton"));
+    await pause(260);
+  });
+  assert.equal(tabTitles().includes("Reference material"), false);
+  assert.equal(app.state.liveSession.tabsNumber, 3);
+
+  await act(async () => {
+    click(detail().querySelectorAll(".windowInfo .removeButton")[1]);
+    await pause(260);
+  });
+  assert.equal(app.state.liveSession.windowsNumber, 1);
+  assert.equal(detail().querySelectorAll(".windowContainer").length, 1);
+
+  await act(async () => {
+    click(root.querySelector("#sessionsArea .selectButton"));
+    await pause(10);
+  });
+  const savedId = app.state.selectedSession.id;
+  assert.ok(!app.state.selectedSession.isLive);
+  await act(async () => {
+    click(detail().querySelector(".tabContainer .removeButton"));
+    await pause(10);
+  });
+  assert.equal(app.state.selectedSession.id, savedId);
+  assert.equal(app.state.selectedSession.tabsNumber, 1);
+  assert.equal(detail().querySelectorAll(".tabContainer").length, 1);
 });

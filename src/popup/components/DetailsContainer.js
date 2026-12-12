@@ -82,7 +82,7 @@ const TabContainer = props => {
         </span>
       </button>
       <div className="buttonsContainer">
-        {!isLive && allTabsNumber > 1 && <RemoveButton handleClick={handleRemoveClick} />}
+        {allTabsNumber > 1 && <RemoveButton handleClick={handleRemoveClick} />}
       </div>
     </div>
   );
@@ -174,7 +174,7 @@ class WindowContainer extends Component {
           </div>
           <div className="buttonsContainer">
             {!isLive && <EditButton handleClick={this.handleEditClick} />}
-            {!isLive && windowsNumber > 1 && <RemoveButton handleClick={this.handleRemoveClick} />}
+            {windowsNumber > 1 && <RemoveButton handleClick={this.handleRemoveClick} />}
           </div>
         </div>
         <div className="tabs">
@@ -200,12 +200,15 @@ export default props => {
 
   if (!session.windows) return null;
 
+  // Live: close the real window/tab; the live watcher refreshes the list from the browser events.
   const handleRemoveWindow = windowId => {
-    removeWindow(session, windowId);
+    if (session.isLive) browser.windows.remove(Number(windowId)).catch(() => {});
+    else removeWindow(session, windowId);
   };
 
   const handleRemoveTab = (windowId, tabId) => {
-    removeTab(session, windowId, tabId);
+    if (session.isLive) browser.tabs.remove(Number(tabId)).catch(() => {});
+    else removeTab(session, windowId, tabId);
   };
 
   return (
