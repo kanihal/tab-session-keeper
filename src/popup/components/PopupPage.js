@@ -95,6 +95,7 @@ export default class PopupPage extends Component {
     this.modalKey = 0;
     this.selectionRevision = 0;
     this.selectedId = LIVE_SESSION_ID;
+    this.removingIds = new Set();
   }
 
   componentDidMount() {
@@ -167,15 +168,18 @@ export default class PopupPage extends Component {
     if (typeof initialCharacter === "string") this.changeSearchWord(initialCharacter);
   };
 
+  getVisibleSessions = () =>
+    getSortedSessions(
+      this.state.sessions,
+      this.state.sortValue,
+      this.state.filterValue,
+      this.state.searchWords,
+      this.state.searchedSessionIds
+    );
+
   handleCurrentKeyDown = event => {
     if (event.key === "ArrowDown") {
-      const sorted = getSortedSessions(
-        this.state.sessions,
-        this.state.sortValue,
-        this.state.filterValue,
-        this.state.searchWords,
-        this.state.searchedSessionIds
-      );
+      const sorted = this.getVisibleSessions();
       if (sorted[0]) this.selectSession(sorted[0].id);
       event.preventDefault();
     } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -316,6 +320,14 @@ export default class PopupPage extends Component {
     }
     const session = request.session;
     const changedId = request.id || session?.id;
+    // After a delete made here, select the session that moves into the deleted one's place
+    let replacementId;
+    if (request.message === "deleteSession" && this.removingIds.delete(changedId)) {
+      const visible = this.getVisibleSessions();
+      const index = visible.findIndex(item => item.id === changedId);
+      const replacement = index < 0 ? null : visible[index + 1] || visible[index - 1];
+      replacementId = replacement?.id ?? LIVE_SESSION_ID;
+    }
     if (changedId === this.selectedId) {
       this.selectionRevision++;
       if (request.message === "deleteSession") this.selectedId = LIVE_SESSION_ID;
@@ -342,7 +354,10 @@ export default class PopupPage extends Component {
               : previous.selectedSession
         };
       },
-      () => this.searchSessions(this.state.searchValue)
+      () => {
+        this.searchSessions(this.state.searchValue);
+        if (replacementId) this.selectSession(replacementId);
+      }
     );
   };
 
@@ -453,6 +468,7 @@ export default class PopupPage extends Component {
 
   removeSession = async id => {
     log.info(logDir, "removeSession()", id);
+    this.removingIds.add(id);
     try {
       await sendSessionRemoveMessage(id);
       this.openNotification({
@@ -462,6 +478,7 @@ export default class PopupPage extends Component {
         onClick: sendUndoMessage
       });
     } catch (e) {
+      this.removingIds.delete(id);
       this.openNotification({
         message: browser.i18n.getMessage("failedDeleteSessionLabel"),
         type: "error"

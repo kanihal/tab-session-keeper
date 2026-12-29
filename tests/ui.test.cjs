@@ -569,3 +569,45 @@ test("saved sessions are grouped by Monday-to-Sunday week unless sorted by somet
   await choose("aToZ");
   assert.deepEqual(headings(), []);
 });
+
+test("deleting from the list selects whichever session moves into its place", async () => {
+  const visible = () =>
+    [...root.querySelectorAll("#sessionsArea .sessionItem")].sort(
+      (a, b) => a.style.order - b.style.order
+    );
+  const names = () => visible().map(el => el.querySelector(".name").textContent);
+  const selected = () => [
+    root.querySelector("#sessionsArea .isSelected .name")?.textContent,
+    root.querySelector("#sessionDetailArea .sessionName").textContent
+  ];
+  const deleteAt = index =>
+    act(async () => {
+      click(visible()[index].querySelector(".remove"));
+      await pause(20);
+    });
+  const choose = (name, value) =>
+    act(async () => {
+      const select = root.querySelector(`#optionsArea .${name} select`);
+      select.value = value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  const archive = browser.preview.sessions.find(session => session.name === "Project archive");
+  Object.values(Object.values(archive.windows)[0])[0].title = "Only in the archive";
+
+  // The deleted session was not selected, and a hidden one sits between it and the next
+  await choose("filter", "_user");
+  assert.deepEqual(names(), ["Research notes", "Project archive"]);
+  await deleteAt(0);
+  assert.deepEqual(selected(), ["Project archive", "Project archive"]);
+  assert.ok(root.querySelector("#sessionDetailArea").textContent.includes("Only in the archive"));
+
+  await choose("filter", "_displayAll");
+  await choose("sort", "oldest");
+  assert.deepEqual(names(), ["Earlier research", "Project archive", "Reading list"]);
+  await deleteAt(1);
+  assert.deepEqual(selected(), ["Reading list", "Reading list"]);
+  await deleteAt(1); // the last one has no successor, so the one above takes over
+  assert.deepEqual(selected(), ["Earlier research", "Earlier research"]);
+  await deleteAt(0);
+  assert.equal(app.state.selectedSession.isLive, true);
+});

@@ -107,6 +107,10 @@ const browser = {
           browser.runtime.onMessage.emit({ message: "updateSession", session });
           return;
         }
+        case "remove":
+          sessions = sessions.filter(session => session.id !== request.id);
+          browser.runtime.onMessage.emit({ message: "deleteSession", id: request.id });
+          return;
         case "updateUndoStatus":
           browser.runtime.onMessage.emit({
             message: "updateUndoStatus",
