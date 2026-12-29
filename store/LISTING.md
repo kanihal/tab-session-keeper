@@ -4,7 +4,7 @@ Everything for the developer dashboard is in this folder. Paste each block into 
 
 | Dashboard field            | File                                                                                            |
 | -------------------------- | ----------------------------------------------------------------------------------------------- |
-| Package (zip)              | `tab_session_keeper-for-chrome-7.4.0.zip`                                                       |
+| Package (zip)              | `tab_session_keeper-for-chrome-7.5.0.zip`                                                       |
 | Store icon (128×128)       | `icon-128.png`                                                                                  |
 | Screenshots (1280×800)     | `screenshot-1-current-session.png`, `screenshot-2-light-theme.png`, `screenshot-3-settings.png` |
 | Small promo tile (440×280) | `promo-small-440x280.png`                                                                       |
@@ -34,9 +34,10 @@ FEATURES
 • One-click save: name a snapshot of what's open. The name defaults to the day, date and time.
 • Automatic saving: keep sessions regularly, whenever a window closes, and when the browser exits, with overall and per-day limits you choose for regular saves.
 • Search, filter and sort: find sessions by name or tab title, filter by tag, sort by date, name or number of tabs.
-• Clear dates: every session shows "today", "yesterday" or "2 weeks ago" next to the exact date and time.
+• Clear dates: sessions are grouped by week, and every session shows "today", "yesterday" or "2 weeks ago" next to the exact date and time.
 • Restore your way: open a session in a new window, in the current window, or add it to the current window.
-• Tags, rename, edit and undo for saved sessions.
+• Colour-coded tags show at a glance whether a session was saved manually or automatically.
+• Add your own tags, rename, edit and undo for saved sessions.
 • Import and export sessions as files, plus automatic local backups.
 • Tab group and Tree Style Tab support, light and dark themes.
 
