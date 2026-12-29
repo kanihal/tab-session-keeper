@@ -58,9 +58,9 @@ const onStartupListener = async () => {
   await init();
   log.info(logDir, "onStartupListener()");
   await setSessionStartTime();
-  await autoSaveWhenExitBrowser();
+  const lastSession = await autoSaveWhenExitBrowser();
   const startupBehavior = getSettings("startupBehavior");
-  if (startupBehavior === "previousSession") openLastSession();
+  if (startupBehavior === "previousSession") openLastSession(lastSession);
   else if (startupBehavior === "startupSession") openStartupSessions();
   setAutoSave();
   browser.alarms.create("backupSessions", { delayInMinutes: 0.5 });

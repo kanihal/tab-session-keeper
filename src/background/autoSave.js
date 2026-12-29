@@ -2,7 +2,7 @@ import browser from "webextension-polyfill";
 import { v4 as uuidv4 } from "uuid";
 import log from "loglevel";
 import { openSession } from "./open.js";
-import { getSessionsByTag, getLatestSessionByTag } from "./tag.js";
+import { getSessionsByTag, getLatestSession, getLatestSessionByTag } from "./tag.js";
 import { loadCurrentSession, saveSession, removeSession } from "./save.js";
 import { getSettings } from "src/settings/settings";
 import { getTrackingInfo, updateTrackingSession } from "./track.js";
@@ -24,7 +24,7 @@ export const autoSaveRegular = async () => {
     const isChanged = await isChangedAutoSaveSession(session);
     if (!isChanged) return;
 
-    await saveSession(session);
+    await saveUnlessRepeated(session);
     const limit = getSettings("autoSaveLimit");
     await removeOverLimit("regular", limit, getSettings("autoSaveDailyLimit"));
   } catch (e) {
@@ -142,7 +142,7 @@ export const autoSaveWhenWindowClose = async removedWindowId => {
   session.windowsNumber = 1;
   session.tabsNumber = tabsNumber;
 
-  await saveSession(session);
+  await saveUnlessRepeated(session);
 
   const limit = getSettings("autoSaveWhenCloseLimit");
   removeOverLimit("winClose", limit);
@@ -157,23 +157,28 @@ export const autoSaveWhenExitBrowser = async () => {
   if (!getSettings("useTabTitleforAutoSave"))
     session.name = browser.i18n.getMessage("browserExitSessionName");
   session.tag = ["browserExit"];
-  if (!getSettings("ifAutoSaveWhenExitBrowser")) session.tag.push("temp");
   session.id = uuidv4();
 
-  await saveSession(session);
+  if (getSettings("ifAutoSaveWhenExitBrowser")) await saveUnlessRepeated(session);
+  else {
+    session.tag.push("temp");
+    await saveSession(session);
+  }
 
   let limit = getSettings("autoSaveWhenExitBrowserLimit");
   if (!getSettings("ifAutoSaveWhenExitBrowser")) limit++;
   removeOverLimit("browserExit", limit);
   removeOverLimit("temp", 1);
   setUpdateTempTimer();
+  return session;
 };
 
-export const openLastSession = async () => {
+// lastSession may not have been saved, if it repeated the session before it
+export const openLastSession = async lastSession => {
   log.info(logDir, "openLastSession()");
 
   const currentWindows = await browser.windows.getAll();
-  const browserExitSession = await getLatestSessionByTag("browserExit");
+  const browserExitSession = lastSession || (await getLatestSessionByTag("browserExit"));
   if (!browserExitSession) return;
 
   await openSession(browserExitSession, "openInNewWindow");
@@ -216,24 +221,37 @@ async function getCurrentTabName() {
   }
 }
 
+const getTabsKey = session =>
+  JSON.stringify(
+    Object.values(session.windows)
+      .map(tabs =>
+        JSON.stringify(
+          Object.values(tabs)
+            .map(tab => tab.url)
+            .sort()
+        )
+      )
+      .sort()
+  );
+// Window and tab ids change when the browser restarts, so only the URLs in each window count
+const hasSameTabs = (a, b) => getTabsKey(a) === getTabsKey(b);
+
 //前回の自動保存からタブが変わっているか判定
 async function isChangedAutoSaveSession(session) {
   log.log(logDir, "isChangedAutoSaveSession()");
-  const regularSessions = await getSessionsByTag("regular", ["id", "tag", "date", "windows"]);
-  if (regularSessions.length == 0) return true;
+  const lastRegular = await getLatestSessionByTag("regular");
+  return !lastRegular || !hasSameTabs(lastRegular, session);
+}
 
-  const tabsToString = session => {
-    let retArray = [];
-    for (let windowNo in session.windows) {
-      retArray.push(windowNo);
-      for (let tabNo in session.windows[windowNo]) {
-        const tab = session.windows[windowNo][tabNo];
-        retArray.push(tab.id, tab.url);
-      }
-    }
-    return retArray.toString();
-  };
+async function saveUnlessRepeated(session) {
+  // A tracked session keeps changing, so it is no lasting copy of these tabs
+  const previous = await getLatestSession(
+    ({ tag }) => !tag.includes("temp") && !tag.includes("_tracking")
+  );
+  if (!previous || !hasSameTabs(previous, session)) return await saveSession(session);
+  if (session.tag.includes("regular") || !previous.tag.includes("regular")) return;
 
-  //前回保存時とタブが異なればtrue
-  return tabsToString(regularSessions[0]) != tabsToString(session);
+  // Regular saves are soon trimmed, so turn this one into the longer-lasting kind
+  const tag = previous.tag.map(name => (name === "regular" ? session.tag[0] : name));
+  await saveSession({ ...previous, tag, date: Math.max(previous.date, session.date) });
 }

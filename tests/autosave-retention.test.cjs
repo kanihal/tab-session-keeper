@@ -107,8 +107,12 @@ function loadModule(file, dependencies = {}) {
 function autoSaveFixture(settings, initial, failSave = false) {
   let sessions = structuredClone(initial);
   const errors = [];
+  const opened = [];
   const dependencies = {
-    "webextension-polyfill": { i18n: { getMessage: key => key } },
+    "webextension-polyfill": {
+      i18n: { getMessage: key => key },
+      windows: { getAll: async () => [] }
+    },
     uuid: { v4: () => "fixture-id" },
     loglevel: {
       log() {},
@@ -117,19 +121,9 @@ function autoSaveFixture(settings, initial, failSave = false) {
         errors.push(args);
       }
     },
-    "./open.js": {},
+    "./open.js": { openSession: async session => opened.push(session) },
     "./track.js": { getTrackingInfo: async () => ({ isTracking: false }) },
     "./background.js": { init: async () => {} },
-    "./tag.js": {
-      getLatestSessionByTag: async tag =>
-        structuredClone(sessions.filter(session => session.tag.includes(tag))).sort(
-          (a, b) => b.date - a.date
-        )[0],
-      getSessionsByTag: async tag =>
-        structuredClone(sessions.filter(session => session.tag.includes(tag))).sort(
-          (a, b) => b.date - a.date
-        )
-    },
     "src/settings/settings": { getSettings: key => settings[key] },
     "../common/autosaveRetention": retention,
     "./save.js": {
@@ -141,6 +135,7 @@ function autoSaveFixture(settings, initial, failSave = false) {
       }),
       saveSession: async session => {
         if (failSave) throw new Error("Save failed");
+        sessions = sessions.filter(item => item.id !== session.id);
         sessions.push(structuredClone(session));
       },
       removeSession: async id => {
@@ -149,9 +144,18 @@ function autoSaveFixture(settings, initial, failSave = false) {
       }
     }
   };
+  dependencies["./tag.js"] = loadModule("../src/background/tag.js", {
+    ...dependencies,
+    moment: require("moment"),
+    "./sessions.js": {
+      getAll: async () => structuredClone(sessions),
+      get: async id => structuredClone(sessions.find(session => session.id === id))
+    }
+  });
   return {
     api: loadModule("../src/background/autoSave.js", dependencies),
     errors,
+    opened,
     get sessions() {
       return sessions;
     }
@@ -212,7 +216,8 @@ for (const [tag, limitId, run] of [
       .find(option => option.id === limitId).default;
     const history = Array.from({ length: 30 }, (_, i) => ({
       ...snapshot(`${tag}-${i}`, i - 30),
-      tag: [tag]
+      tag: [tag],
+      windows: {}
     }));
     for (const [value, expected] of [
       [limit, 31],
@@ -257,4 +262,87 @@ test("existing installs move off the old default of 10 but keep a limit the user
   assert.deepEqual(await stored(old), [999999, 999999]);
   assert.deepEqual(await stored({ ...old, autoSaveWhenCloseLimit: "10" }), ["10", 999999]);
   assert.deepEqual(await stored(undefined), [999999, 999999]);
+});
+
+const allEvents = {
+  ifAutoSaveWhenClose: true,
+  autoSaveWhenCloseMinTabs: 1,
+  autoSaveWhenCloseLimit: 999999,
+  ifAutoSaveWhenExitBrowser: true,
+  autoSaveWhenExitBrowserLimit: 999999,
+  autoSaveLimit: 10,
+  autoSaveDailyLimit: 0
+};
+// Window ids, tab ids and tab order differ between saves of the same tabs
+const windowsOf = (seed, ...urls) => ({
+  [seed]: Object.fromEntries(
+    urls.map((url, i) => [seed * 10 + i, { id: seed * 10 + i, url, active: i === 0 }])
+  )
+});
+const saved = (id, day, tag, windows) => ({ ...snapshot(id, day), name: id, tag, windows });
+const live = saved("temp", 20, ["temp"], windowsOf(7, "https://a.test/", "https://b.test/"));
+live.windowsInfo = { 7: {} };
+const same = windowsOf(3, "https://b.test/", "https://a.test/");
+const listed = fixture =>
+  fixture.sessions
+    .filter(session => !session.tag.includes("temp"))
+    .map(session => [session.id, ...session.tag]);
+
+test("a browser exit that repeats the closed window is not saved but can still be restored", async () => {
+  const fixture = autoSaveFixture(allEvents, [
+    saved("older-exit", 10, ["browserExit"], windowsOf(1, "https://old.test/")),
+    saved("closed", 21, ["winClose"], same),
+    live
+  ]);
+  const last = await fixture.api.autoSaveWhenExitBrowser();
+  assert.deepEqual(listed(fixture), [
+    ["older-exit", "browserExit"],
+    ["closed", "winClose"]
+  ]);
+  await fixture.api.openLastSession(last);
+  assert.deepEqual(fixture.opened[0].windows, live.windows);
+  // Without a snapshot of the last run, the newest saved exit is restored as before
+  await fixture.api.openLastSession(undefined);
+  assert.equal(fixture.opened[1].id, "older-exit");
+});
+
+test("closing a window turns an identical regular save into a lasting one", async () => {
+  const fixture = autoSaveFixture(allEvents, [
+    saved("periodic", 19, ["regular", "Mine"], same),
+    live
+  ]);
+  await fixture.api.autoSaveWhenWindowClose(7);
+  assert.deepEqual(listed(fixture), [["periodic", "winClose", "Mine"]]);
+  const [entry] = fixture.sessions.filter(session => session.id === "periodic");
+  assert.equal(entry.name, "periodic");
+  assert.ok(entry.date > snapshot("", 19).date, "it moves to the time the window closed");
+});
+
+test("autosaves compare with the previous session of any lasting kind", async () => {
+  const run = async (tag, windows) => {
+    const fixture = autoSaveFixture(allEvents, [saved("previous", 21, tag, windows), live]);
+    await fixture.api.autoSaveWhenWindowClose(7);
+    return listed(fixture).length;
+  };
+  assert.equal(await run(["winClose"], same), 1);
+  assert.equal(await run([], same), 1, "a manual save counts");
+  assert.equal(
+    await run(["_tracking"], same),
+    2,
+    "a tracked session keeps changing, so it does not"
+  );
+  assert.equal(await run(["winClose"], windowsOf(3, "https://a.test/")), 2);
+  assert.equal(
+    await run(["winClose"], windowsOf(3, "https://a.test/", "https://b.test/", "https://b.test/")),
+    2
+  );
+});
+
+test("a regular save is skipped when the closed window before it had the same tabs", async () => {
+  const fixture = autoSaveFixture(allEvents, [
+    saved("closed", 11, ["winClose"], windowsOf(5, "https://new.example/"))
+  ]);
+  await fixture.api.autoSaveRegular();
+  assert.deepEqual(fixture.errors, []);
+  assert.deepEqual(listed(fixture), [["closed", "winClose"]]);
 });

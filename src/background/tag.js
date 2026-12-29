@@ -86,29 +86,17 @@ export async function getSessionsByTag(tag, needKeys = null) {
   return sessions;
 }
 
+export async function getLatestSession(isMatch) {
+  // Find it with the necessary fields only, then fetch the full session data
+  const sessions = (await Sessions.getAll(["id", "tag", "date"]).catch(() => [])).filter(isMatch);
+  if (sessions.length === 0) return;
+  sessions.sort((a, b) => moment(b.date) - moment(a.date));
+  return await Sessions.get(sessions[0].id).catch(() => {});
+}
+
 export async function getLatestSessionByTag(tag) {
   log.log(logDir, "getLatestSessionByTag()", tag);
-  const newestSort = (a, b) => {
-    return moment(b.date).unix() - moment(a.date).unix();
-  };
-  const isIncludesTag = (element, index, array) => {
-    return element.tag.includes(tag);
-  };
-
-  // Get all session keys with the necessary fields
-  const needKeys = ["id", "tag", "date"];
-  let sessionsKeyList = await Sessions.getAll(needKeys).catch(() => []);
-
-  sessionsKeyList = sessionsKeyList.filter(isIncludesTag);
-  sessionsKeyList.sort(newestSort);
-
-  if (sessionsKeyList.length === 0) return;
-  const latestSession = sessionsKeyList[0];
-
-  // Fetch the full session data for the latest session
-  let session = await Sessions.get(latestSession.id).catch(() => {});
-
-  return session;
+  return await getLatestSession(session => session.tag.includes(tag));
 }
 
 export async function applyDeviceName() {

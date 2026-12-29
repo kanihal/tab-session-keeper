@@ -4,7 +4,7 @@ Everything for the developer dashboard is in this folder. Paste each block into 
 
 | Dashboard field            | File                                                                                            |
 | -------------------------- | ----------------------------------------------------------------------------------------------- |
-| Package (zip)              | `tab_session_keeper-for-chrome-7.5.1.zip`                                                       |
+| Package (zip)              | `tab_session_keeper-for-chrome-7.5.2.zip`                                                       |
 | Store icon (128×128)       | `icon-128.png`                                                                                  |
 | Screenshots (1280×800)     | `screenshot-1-current-session.png`, `screenshot-2-light-theme.png`, `screenshot-3-settings.png` |
 | Small promo tile (440×280) | `promo-small-440x280.png`                                                                       |
