@@ -10,6 +10,11 @@ export const initSettings = async () => {
   currentSettings = response.Settings || {};
   let shouldSave = false;
 
+  // These limits used to default to 10. An untouched default is stored as a number, a limit the
+  // user typed as a string, so only the old default is dropped and refilled below.
+  for (const id of ["autoSaveWhenCloseLimit", "autoSaveWhenExitBrowserLimit"])
+    if (currentSettings[id] === 10) delete currentSettings[id];
+
   const pushSettings = element => {
     if (element.id == undefined || element.default == undefined) return;
     if (currentSettings[element.id] == undefined) {

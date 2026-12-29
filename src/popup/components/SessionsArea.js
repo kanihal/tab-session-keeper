@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import ReactDOM from "react-dom";
 import browser from "webextension-polyfill";
+import moment from "moment";
 import { getSettings } from "src/settings/settings";
 import { sendOpenMessage } from "../actions/controlSessions";
 import SessionItem from "./SessionItem";
@@ -27,6 +28,10 @@ const matchesSearch = (searchWords, sessionId, searchedSessionIds) => {
   if (searchWords.join() === "") return true;
   return searchedSessionIds.includes(sessionId);
 };
+
+const getWeek = date => moment(date).format("[W]W-GGGG"); // ISO week, Monday to Sunday
+const getThisWeekLabel = () =>
+  new Intl.RelativeTimeFormat(browser.i18n.getUILanguage(), { numeric: "auto" }).format(0, "week");
 
 const newestSort = (a, b) => b.date - a.date;
 const alphabeticallySort = (a, b) => {
@@ -162,6 +167,13 @@ export default class SessionsArea extends Component {
       searchedSessionIds
     );
 
+    // Weeks only stay together when the list is in date order
+    const weekHeadings = ["newest", "oldest"].includes(sortValue)
+      ? sortedSessions
+          .map((session, index) => ({ index, week: getWeek(session.date) }))
+          .filter(({ week }, index, weeks) => week !== weeks[index - 1]?.week)
+      : [];
+
     const order = sortedSessions.findIndex(sortedSession => sortedSession.id === selectedSessionId);
     const maxOrder = sortedSessions.length - 1;
     this.nextSession = sortedSessions[order < maxOrder ? order + 1 : maxOrder];
@@ -189,6 +201,13 @@ export default class SessionsArea extends Component {
           <span>{browser.i18n.getMessage("savedSessionsLabel")}</span>
           <span className="sessionCount">{sortedSessions.length}</span>
         </div>
+        {/* Same flex order as the week's first session; being earlier in the DOM puts it on top */}
+        {weekHeadings.map(({ index, week }) => (
+          <h3 className="weekHeading" style={{ order: index }} key={index}>
+            {week === getWeek(this.props.now) && `${getThisWeekLabel()} · `}
+            {week}
+          </h3>
+        ))}
         {sessions.map(
           session =>
             matchesFilter(session.tag, filterValue) &&

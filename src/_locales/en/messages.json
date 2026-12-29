@@ -348,10 +348,10 @@
     "message": "Minimum value 0.5"
   },
   "autoSaveLimitLabel": {
-    "message": "Maximum number Saved"
+    "message": "Maximum saved overall"
   },
   "autoSaveLimitCaptionLabel": {
-    "message": "Maximum number of saved sessions (in this way)."
+    "message": "Maximum number of regularly saved sessions kept across all days."
   },
   "ifAutoSaveWhenCloseLabel": {
     "message": "Save the session when window was closed"
@@ -832,5 +832,14 @@
   },
   "savedSessionsLabel": {
     "message": "Saved sessions"
+  },
+  "manualTagLabel": {
+    "message": "Manual"
+  },
+  "autoSaveDailyLimitLabel": {
+    "message": "Maximum saved per day"
+  },
+  "autoSaveDailyLimitCaptionLabel": {
+    "message": "Keep the newest N regularly saved sessions for each local calendar day. 0 means no daily limit. The overall maximum still applies."
   }
 }

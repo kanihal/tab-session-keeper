@@ -5,6 +5,8 @@ import AutoSaveIcon from "../icons/update.svg";
 import StartupIcon from "../icons/star.svg";
 import TrackingIcon from "../icons/circle.svg";
 
+export const isAutoTag = tag => ["regular", "winClose", "browserExit"].includes(tag);
+
 export const generateTagLabel = tag => {
   switch (tag) {
     case "regular":

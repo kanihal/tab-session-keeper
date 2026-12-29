@@ -32,7 +32,7 @@ Tab Session Keeper saves your open windows and tabs as sessions, so you can clos
 FEATURES
 • Current session, live: see every open window and tab at a glance. Click a tab to jump to it, or close tabs and windows straight from the list.
 • One-click save: name a snapshot of what's open. The name defaults to the day, date and time.
-• Automatic saving: keep sessions regularly, whenever a window closes, and when the browser exits, with limits you choose.
+• Automatic saving: keep sessions regularly, whenever a window closes, and when the browser exits, with overall and per-day limits you choose for regular saves.
 • Search, filter and sort: find sessions by name or tab title, filter by tag, sort by date, name or number of tabs.
 • Clear dates: every session shows "today", "yesterday" or "2 weeks ago" next to the exact date and time.
 • Restore your way: open a session in a new window, in the current window, or add it to the current window.
@@ -41,7 +41,7 @@ FEATURES
 • Tab group and Tree Style Tab support, light and dark themes.
 
 PRIVACY
-Everything stays on your device. Sessions and settings are stored locally in your browser. There is no account and no cloud sync, and no data is sent anywhere.
+Sessions and settings are stored locally in your browser. There is no account, cloud sync, advertising or analytics. Displaying website icons can contact the websites hosting those icons. URL-list imports use Google's favicon service.
 
 Based on the open-source Tab Session Manager by Sienori, licensed under the Mozilla Public License 2.0.
 Source code: https://github.com/kanihal/tab-session-keeper

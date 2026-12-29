@@ -474,3 +474,98 @@ test("remove buttons close live tabs and windows and edit saved sessions", async
   assert.equal(app.state.selectedSession.tabsNumber, 1);
   assert.equal(detail().querySelectorAll(".tabContainer").length, 1);
 });
+
+test("the daily autosave setting defaults to unlimited and persists a chosen cap", async () => {
+  const categories = require("../src/settings/defaultSettings.js").default;
+  const periodic = categories
+    .flatMap(category => category.elements)
+    .find(option => option.id === "ifAutoSave");
+  const daily = periodic.childElements.find(option => option.id === "autoSaveDailyLimit");
+  assert.ok(daily);
+  assert.equal(daily.default, 0);
+  const OptionContainer = require("../src/options/components/OptionContainer.js").default;
+  await act(async () => {
+    ReactDOM.unmountComponentAtNode(root);
+    ReactDOM.render(React.createElement(OptionContainer, daily), root);
+  });
+  const input = root.querySelector("#autoSaveDailyLimit");
+  assert.equal(input.value, "0");
+  assert.equal(input.min, "0");
+  await act(async () => {
+    fill(input, "4");
+  });
+  assert.equal((await browser.storage.local.get("Settings")).Settings.autoSaveDailyLimit, "4");
+});
+
+test("each autosave event and manual saves get their own coloured tag in both views", async () => {
+  const kinds = ["regular", "winClose", "browserExit", "manual"];
+  const shown = scope =>
+    [...root.querySelectorAll(`${scope} .tag`)]
+      .map(el => [kinds.find(kind => el.classList.contains(kind)), el.textContent])
+      .filter(([kind]) => kind);
+  assert.equal(root.querySelectorAll(".currentSession .tag").length, 0);
+  assert.deepEqual(
+    shown("#sessionsArea").map(([kind]) => kind),
+    ["manual", "regular", "manual", "regular"]
+  );
+  for (const [tags, kind, label] of [
+    [["regular"], "regular", "Regularly"],
+    [["winClose"], "winClose", "Window closed"],
+    [["browserExit"], "browserExit", "Browser exited"],
+    [["Work"], "manual", "Manual"],
+    [[], "manual", "Manual"]
+  ]) {
+    await act(async () => {
+      browser.preview.sessions[0].tag = tags;
+      app.setState({ sessions: app.state.sessions.map(session => ({ ...session, tag: tags })) });
+      click(root.querySelector(".currentSession .selectButton"));
+    });
+    await act(async () => {
+      click(root.querySelector("#sessionsArea .selectButton"));
+      await pause(10);
+    });
+    assert.deepEqual(shown("#sessionsArea"), Array(4).fill([kind, label]));
+    assert.deepEqual(shown("#sessionDetailArea"), [[kind, label]]);
+  }
+});
+
+test("saved sessions are grouped by Monday-to-Sunday week unless sorted by something else", async () => {
+  const dates = [
+    new Date(2027, 0, 4, 0, 0), // Monday
+    new Date(2027, 0, 3, 23, 59), // Sunday, still in the week that began in 2026
+    new Date(2026, 11, 28, 0, 0), // Monday
+    new Date(2026, 11, 27, 23, 59) // Sunday
+  ];
+  await act(async () => {
+    app.setState({
+      dateNow: new Date(2027, 0, 2).getTime(),
+      sessions: app.state.sessions.map((session, i) => ({ ...session, date: dates[i].getTime() }))
+    });
+  });
+  const headings = () =>
+    [...root.querySelectorAll("#sessionsArea .weekHeading")].map(el => [
+      el.style.order,
+      el.textContent
+    ]);
+  assert.deepEqual(headings(), [
+    ["0", "W1-2027"],
+    ["1", "this week · W53-2026"],
+    ["3", "W52-2026"]
+  ]);
+  // Equal flex order falls back to DOM order, so headings must come before every session
+  assert.equal(root.querySelector("#sessionsArea .sessionItem ~ .weekHeading"), null);
+  const sort = root.querySelector("#optionsArea .sort select");
+  const choose = value =>
+    act(async () => {
+      sort.value = value;
+      sort.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  await choose("oldest");
+  assert.deepEqual(headings(), [
+    ["0", "W52-2026"],
+    ["1", "this week · W53-2026"],
+    ["3", "W1-2027"]
+  ]);
+  await choose("aToZ");
+  assert.deepEqual(headings(), []);
+});

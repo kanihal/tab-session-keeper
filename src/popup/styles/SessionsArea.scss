@@ -29,6 +29,16 @@
       opacity: 0.85;
     }
   }
+  .weekHeading {
+    margin: 0;
+    padding: 7px 7px 1px;
+    color: var(--highlight);
+    font-size: 10px;
+    font-weight: 600;
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
   .noSession {
     color: var(--sub-text);
     font-size: 12px;

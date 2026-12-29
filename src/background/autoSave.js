@@ -7,6 +7,7 @@ import { loadCurrentSession, saveSession, removeSession } from "./save.js";
 import { getSettings } from "src/settings/settings";
 import { getTrackingInfo, updateTrackingSession } from "./track.js";
 import { init } from "./background.js";
+import { getSessionsOverLimit } from "../common/autosaveRetention";
 
 const logDir = "background/autoSave";
 
@@ -25,7 +26,7 @@ export const autoSaveRegular = async () => {
 
     await saveSession(session);
     const limit = getSettings("autoSaveLimit");
-    removeOverLimit("regular", limit);
+    await removeOverLimit("regular", limit, getSettings("autoSaveDailyLimit"));
   } catch (e) {
     log.error(logDir, "autoSaveRegular()", e);
   }
@@ -126,7 +127,7 @@ export const autoSaveWhenWindowClose = async removedWindowId => {
   if (removedWindow == undefined) return;
 
   const tabsNumber = Object.keys(removedWindow).length;
-  const minTabs = getSettings("autoSaveWhenCloseMinTabs")
+  const minTabs = getSettings("autoSaveWhenCloseMinTabs");
   if (tabsNumber < minTabs) return;
 
   if (getSettings("useTabTitleforAutoSave")) {
@@ -182,15 +183,13 @@ export const openLastSession = async () => {
   }
 };
 
-async function removeOverLimit(tag, limit) {
+async function removeOverLimit(tag, limit, dailyLimit = 0) {
   log.log(logDir, "removeOverLimit()", tag, limit);
   const taggedSessions = await getSessionsByTag(tag, ["id", "tag", "date"]);
 
-  if (taggedSessions.length > limit) {
-    const removeSessions = taggedSessions.slice(limit);
-    for (let session of removeSessions) {
-      removeSession(session.id);
-    }
+  const removeSessions = getSessionsOverLimit(taggedSessions, { totalLimit: limit, dailyLimit });
+  for (const session of removeSessions) {
+    await removeSession(session.id);
   }
 }
 

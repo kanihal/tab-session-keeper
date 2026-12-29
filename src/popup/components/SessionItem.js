@@ -3,7 +3,7 @@ import browser from "webextension-polyfill";
 import Highlighter from "react-highlight-words";
 import { getSettings } from "src/settings/settings";
 import { sendOpenMessage } from "../actions/controlSessions";
-import { generateTagLabel, generateTagIcon } from "../actions/generateTagLabel";
+import { generateTagLabel, generateTagIcon, isAutoTag } from "../actions/generateTagLabel";
 import generateWindowsInfo from "../actions/generateWindowsInfo";
 import SessionMenuItems from "./SessionMenuItems";
 import OpenMenuItems from "./OpenMenuItems";
@@ -72,8 +72,13 @@ export default class Session extends Component {
             />
           </span>
           <ul className="tagsContainer">
+            {!session.tag.some(isAutoTag) && (
+              <li className="tag manual">
+                <span>{browser.i18n.getMessage("manualTagLabel")}</span>
+              </li>
+            )}
             {session.tag.map((tag, index) => (
-              <li className="tag" key={index}>
+              <li className={`tag ${isAutoTag(tag) ? tag : ""}`} key={index}>
                 {generateTagIcon(tag)}
                 <span>{generateTagLabel(tag)}</span>
               </li>
