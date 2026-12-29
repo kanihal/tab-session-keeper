@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import browser from "webextension-polyfill";
 import { sendTagRemoveMessage, sendTagAddMessage } from "../actions/controlSessions";
-import { generateTagLabel, generateTagIcon } from "../actions/generateTagLabel";
+import { generateTagLabel, generateTagIcon, isAutoTag } from "../actions/generateTagLabel";
 import TagInputModalContent from "./TagInputModalContent";
 import PlusIcon from "../icons/plus.svg";
 import TagIcon from "../icons/tag.svg";
@@ -30,8 +30,16 @@ export default class TagsContainer extends Component {
     const { sessionId, tags, isTracking } = this.props;
     return (
       <div className="tagsContainer">
+        {!tags.some(isAutoTag) && (
+          <div className="tag manual">
+            <span>{browser.i18n.getMessage("manualTagLabel")}</span>
+          </div>
+        )}
         {tags.map((tag, index) => (
-          <div className={`tag ${isTracking ? "isTracking" : ""}`} key={index}>
+          <div
+            className={`tag ${isAutoTag(tag) ? tag : ""} ${isTracking ? "isTracking" : ""}`}
+            key={index}
+          >
             {generateTagIcon(tag)}
             <span>{generateTagLabel(tag)}</span>
             <button

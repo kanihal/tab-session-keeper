@@ -152,6 +152,16 @@ export default [
             min: 1,
             placeholder: 10,
             default: 10
+          },
+          {
+            id: "autoSaveDailyLimit",
+            title: "autoSaveDailyLimitLabel",
+            captions: ["autoSaveDailyLimitCaptionLabel"],
+            type: "number",
+            min: 0,
+            step: 1,
+            placeholder: 0,
+            default: 0
           }
         ]
       },
@@ -168,8 +178,8 @@ export default [
             captions: ["autoSaveWhenCloseCaptionLabel"],
             type: "number",
             min: 1,
-            placeholder: 10,
-            default: 10
+            placeholder: 999999,
+            default: 999999
           },
           {
             id: "autoSaveWhenCloseMinTabs",
@@ -195,8 +205,8 @@ export default [
             captions: ["autoSaveWhenExitBrowserCaptionLabel"],
             type: "number",
             min: 1,
-            placeholder: 10,
-            default: 10
+            placeholder: 999999,
+            default: 999999
           }
         ]
       },

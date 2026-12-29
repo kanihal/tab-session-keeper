@@ -59,6 +59,33 @@
   }
 }
 
+// Recolour the palette inside these tags so the list and detail views match in every theme.
+.tag.regular,
+.tag.winClose,
+.tag.browserExit,
+.tag.manual {
+  --surface: var(--tag-color);
+  --line: var(--tag-color);
+  --confirm: #a3122a;
+  font-weight: 650;
+}
+.tag.regular {
+  --tag-color: #facc15;
+  --sub-text: #3b2c00;
+}
+.tag.winClose {
+  --tag-color: #6cb6ff;
+  --sub-text: #06264a;
+}
+.tag.browserExit {
+  --tag-color: #ff8fc0;
+  --sub-text: #4a0626;
+}
+.tag.manual {
+  --tag-color: #34d27b;
+  --sub-text: #06301a;
+}
+
 html body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
